@@ -45,6 +45,17 @@ SHAPE = {
     "R": prior_config.R,       # log(T-2) ~ N(-0.886, 0.806^2), atanh S ~ N(0, 0.280^2)
 }
 
+# ---------------------------------------------------------------- Steps 3-4 prior set (11), plan v2 order
+# Prior study Step 5 (prior_config.PRIOR_SET) + P0 + R-wide-S = R with the S sd x 2.5 (Prior Plan 7.2 #6, E7).
+# Kept apart from SHAPE, which Steps 0-3a iterate over.
+PRIORS = {
+    "P0": None,
+    "R": prior_config.R,
+    "R-wide-S": dict(prior_config.R, sS=2.5 * prior_config.R_C),
+    **{k: prior_config.PRIOR_SET[k] for k in
+       ("P-C-P", "P-C-H", "P-C-L", "P-R-H", "P-R-L", "P-D-P", "P-Sym", "P-Dir")},
+}
+
 # ---------------------------------------------------------------- D3 quantiles, D4 grid
 P_LEVELS = np.array([0.01, 0.05, 0.15, 0.30, 0.50, 0.70, 0.85, 0.95, 0.99])
 N_GRID = [20, 40, 60, 100]
