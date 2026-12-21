@@ -3,6 +3,7 @@
 ## Where things are decided
 - The plan is the claude.ai Project doc `Posterior_Study_Plan.md` (and `Prior_Study_Plan.md` for all SAS math).
   The plan decides **what** to do; this file decides **how**.
+- A copy of the posterior plan lives in `posterior_study/PLAN.md` (read it first; its last section is the next action).
 - Build only on what the plan and `Current_State.md` list. Extras are proposed in the step note, never run.
 
 ## Step-by-step protocol
