@@ -1,0 +1,6 @@
+step,check,metric,value,threshold,passed,note,commit,seed
+1,K1 IS diagnostics,runs still failing ESS ≥ 400 or k̂ ≤ 0.7 after M × 5 (flagged),0,= 0,PASS,"4,000 runs; share failing at M = 20,000: n=20: 0.000, n=40: 0.000, n=60: 0.000, n=100: 0.000; min ESS 951, max k̂ 0.43",72738c4-dirty code:8fd2b84777ca,"[20261220, 1, stream, n, rep]"
+1,K2 degenerate data,"datasets with all fires or no fires (counted, kept)",0,info,info,"Bruceton alternates around the median, so expected 0",72738c4-dirty code:8fd2b84777ca,"[20261220, 1, stream, n, rep]"
+1,K3 symmetry,max |z| over 52 paired tests,1.582e+00,< 3.30,PASS,largest: n=40 coverage p=0.15,72738c4-dirty code:8fd2b84777ca,"[20261220, 1, stream, n, rep]"
+1,K4 prior width,"max relative error, mean IS prior 90% width vs exact, over 9 p",2.122e-04,< 0.01,PASS,shrinkage denominator; exact by 1-D integral over log IQR,72738c4-dirty code:8fd2b84777ca,"[20261220, 1, stream, n, rep]"
+1,K5 design,mean number of distinct stresses per dataset,see note,info,info,"n=20: 4.0, n=40: 4.5, n=60: 4.8, n=100: 5.1",72738c4-dirty code:8fd2b84777ca,"[20261220, 1, stream, n, rep]"

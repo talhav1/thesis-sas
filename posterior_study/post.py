@@ -138,6 +138,13 @@ def is_once(data, shape, M, rng, p_levels=config.P_LEVELS):
                 ess=float(1 / (w ** 2).sum()), khat=psis_khat(lw), M=M, z=z, w=w)
 
 
+def truth_percentile(r, q_true, p_levels=config.P_LEVELS):
+    """Posterior percentile of the true quantile: sum of weights of draws with q_p(theta) < q_p(true).
+    r = output of is_once / is_posterior. Returns (P,)."""
+    q = quantiles(theta_from_z(r["z"]), p_levels)
+    return ((q < np.asarray(q_true)[:, None]) * r["w"]).sum(-1)
+
+
 def is_posterior(data, shape, rng, M=config.M_DRAWS):
     """IS from the prior with the plan's rule: if ESS < 400 or k-hat > 0.7, redo with M x 5 fresh draws;
     if still failing, flag (Rotem's resampling step is not implemented yet)."""
