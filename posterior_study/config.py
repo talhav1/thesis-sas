@@ -57,6 +57,14 @@ ESS_MIN = 400
 KHAT_MAX = 0.7
 CI = (0.05, 0.95)              # central 90% interval
 
+# ---------------------------------------------------------------- Step 3a resampling step (plan v2, Steps 3-4)
+# Used only after plain IS fails at M x 5. Proposal g = 0.9 N(mean, 2 cov) + 0.1 prior, fitted to the
+# weighted draws in z = (log(T-2), atanh S, m, log IQR); M fresh draws; at most 3 rounds, then flag.
+RS_PRIOR_SHARE = 0.1
+RS_COV_SCALE = 2.0
+RS_MAX_ROUNDS = 3
+RS_RIDGE = 1e-6                # numerical guard only: + 1e-6 x prior variance on the fitted covariance diagonal
+
 
 def provenance() -> str:
     """'<HEAD>[-dirty] code:<sha256[:12] of posterior_study/*.py + prior_study/core.py>'."""
