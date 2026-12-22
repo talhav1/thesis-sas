@@ -7,7 +7,7 @@ Notation
   data  = (x, k, n): distinct stresses, fires and trials at each.
 
 Contents
-  design        bruceton, summarize
+  design        bruceton, summarize, standard_truth, lattice_cdf
   prior         prior_moments, sample_z, theta_from_z
   likelihood    loglik
   posterior     weighted_quantile, psis_khat, is_posterior (with M x 5 escalation)
@@ -39,6 +39,20 @@ def summarize(xs, ys):
     """Distinct stresses with fire counts and trial counts (the likelihood depends on nothing else)."""
     lv, inv = np.unique(np.round(xs, 12), return_inverse=True)
     return lv, np.bincount(inv, weights=ys).astype(int), np.bincount(inv)
+
+
+def standard_truth(cdf, ppf):
+    """A truth rescaled to median 0, IQR 1 (Steps 3-4 convention). Returns F_std(x), q_std(p), median, IQR."""
+    med = float(ppf(0.5))
+    iqr = float(ppf(0.75) - ppf(0.25))
+    return (lambda x: cdf(med + iqr * np.asarray(x)), lambda p: (ppf(np.asarray(p)) - med) / iqr, med, iqr)
+
+
+def lattice_cdf(F, x1, d, kmax=200):
+    """F tabulated on the Bruceton lattice x1 + k d, |k| <= kmax (every stress a Bruceton run can visit)."""
+    k = np.arange(-kmax, kmax + 1)
+    tab = dict(zip(k.tolist(), np.asarray(F(x1 + k * d), float).tolist()))
+    return lambda x: tab[int(round((x - x1) / d))]
 
 
 # ---------------------------------------------------------------- prior
