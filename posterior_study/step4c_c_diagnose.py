@@ -1,6 +1,6 @@
-"""Step 4c C — where the C1 failure comes from (diagnosis of a failing check, no new kind of run).
+"""Step 4c C — where the first C1 failure came from: the resampler without the extra round (extra=0).
 
-C1 fails in the 'any round' group and passes in the 'needed round 2-3' group. This script regenerates the same
+Without the extra round C1 failed in the 'any round' group and passed in the 'needed round 2-3' group. This script regenerates the same
 first 100 replicates per dataset (same streams) and splits them by the round they stopped at and, for round 1,
 by ESS. Per split: z against the stored MCMC reference, and the interval width relative to MCMC.
 A split is a subset of the C1 replicates, so nothing here replaces the C1 verdict.
@@ -24,7 +24,7 @@ def main():
     commit = config.provenance()
     cmp = pd.read_csv(MCMC)
     ids = list(dict.fromkeys(zip(cmp.offset, cmp.rep)))
-    tasks = [(k, rep, range(i, i + 25)) for k, rep in ids for i in range(0, N_REP, 25)]
+    tasks = [(k, rep, range(i, i + 25), 0) for k, rep in ids for i in range(0, N_REP, 25)]
     with Pool(4) as pool:
         out = pool.map(replicate_block, tasks, chunksize=1)
     reps = pd.DataFrame([dict(offset=t[0], rep=t[1], **{k: r[k] for k in ("j", "rounds", "ok", "start_ess", "ess", "khat")},
@@ -34,10 +34,6 @@ def main():
     cols = [f"{s}_{p}" for s in STATS for p in P]
     m = cmp[cmp.group == "any"].copy()
     m["col"] = m.stat + "_" + m.p.astype(str)
-    # the regenerated replicates must give back the stored comparison
-    back = reps[reps.ok].groupby(["offset", "rep"])[cols].mean()
-    print("max |regenerated − stored 'any' mean|:",
-          max(abs(back.loc[(r.offset, r.rep), r.col] - r.resampled) for r in m.itertuples()))
     r1 = reps.rounds == 1
     splits = {"all, any round": reps.ok, "stopped at round 1": reps.ok & r1,
               "  round 1, ESS 400-1,000": reps.ok & r1 & (reps.ess < 1000),

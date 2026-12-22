@@ -204,16 +204,21 @@ def resample_round(data, shape, z_prev, w_prev, M, rng, p_levels=config.P_LEVELS
     return r
 
 
-def resample(data, shape, r_start, rng, M=config.M_DRAWS):
+def resample(data, shape, r_start, rng, M=config.M_DRAWS, extra=config.RS_EXTRA):
     """Rounds of resample_round, each fitted to the previous round's weighted draws, until ESS >= 400 and
-    k-hat <= 0.7, at most 3 rounds. The prior interval is carried over from r_start (plain IS from the prior)."""
+    k-hat <= 0.7, at most 3 rounds; then `extra` more rounds, fitted the same way, of which the last is the result
+    (it must pass too, else the run is flagged). rounds = the round that first passed; extra = extra rounds run.
+    The prior interval is carried over from r_start (plain IS from the prior)."""
     z, w = r_start["z"], r_start["w"]
     for k in range(1, config.RS_MAX_ROUNDS + 1):
         r = resample_round(data, shape, z, w, M, rng)
         z, w = r["z"], r["w"]
         if passes(r):
             break
-    r.update(prior_lo=r_start["prior_lo"], prior_hi=r_start["prior_hi"], rounds=k, rs_ok=passes(r))
+    n_extra = extra if passes(r) else 0
+    for _ in range(n_extra):
+        r = resample_round(data, shape, r["z"], r["w"], M, rng)
+    r.update(prior_lo=r_start["prior_lo"], prior_hi=r_start["prior_hi"], rounds=k, extra=n_extra, rs_ok=passes(r))
     return r
 
 
@@ -224,9 +229,10 @@ def truth_percentile(r, q_true, p_levels=config.P_LEVELS):
     return ((q < np.asarray(q_true)[:, None]) * r["w"]).sum(-1)
 
 
-def is_posterior(data, shape, rng, M=config.M_DRAWS, resample_step=False):
+def is_posterior(data, shape, rng, M=config.M_DRAWS, resample_step=False, extra=config.RS_EXTRA):
     """IS from the prior with the plan's rule: if ESS < 400 or k-hat > 0.7, redo with M x 5 fresh draws.
-    If still failing: with resample_step=True (Steps 3+), run the resampling step (up to 3 rounds of M draws);
+    If still failing: with resample_step=True (Steps 3+), run the resampling step (up to 3 rounds of M draws,
+    then `extra` more after the first pass);
     otherwise stop (Steps 0-2 behaviour). flagged = still failing at the end.
     status = 'plain' (passed at M or M x 5) | 'resampled' (passed after resampling) | 'flagged'.
     The plain part uses the rng exactly as before, so Steps 0-2 reproduce unchanged."""
@@ -244,7 +250,7 @@ def is_posterior(data, shape, rng, M=config.M_DRAWS, resample_step=False):
             r.update(flagged=True, status="flagged")
         else:
             esc = r
-            r = resample(data, shape, esc, rng, M)
+            r = resample(data, shape, esc, rng, M, extra)
             r.update(first_ess=first[0], first_khat=first[1], escalated=True, esc_ess=esc["ess"],
                      esc_khat=esc["khat"], flagged=not r["rs_ok"], status="resampled" if r["rs_ok"] else "flagged")
     return r

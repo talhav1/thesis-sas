@@ -12,10 +12,15 @@ Two replicate groups per dataset, one Bonferroni bound over both:
 MCMC starts: 16 chains from the shifted prior, 16 from R centred at the truth. The proposal covariance comes from
 plain IS under the truth-centred R, then a pilot; nothing in the reference uses the resampler.
 
+Fix (Tal, 2026-12-22): the first version stopped at the first passing round and failed C1 (max |z| 4.78, limit 3.91).
+post.resample now runs one more round after the first pass. "Needed round 2-3" = first passed at round 2 or 3.
+step4c_c_diagnose.py keeps the old version for the record.
+
 Random streams: datasets [GLOBAL_SEED, 1, 0, 100, rep]; runs [GLOBAL_SEED, 43, 1, offset, rep];
 replicates [GLOBAL_SEED, 43, 2, offset, rep, j]; MCMC [GLOBAL_SEED, 43, 3, offset, rep].
 
-Run:  python posterior_study/step4c_c_rounds.py [--reuse]     (about 10 min, mostly MCMC)
+Run:  python posterior_study/step4c_c_rounds.py [--reuse | --reuse-mcmc]     (about 10 min, mostly MCMC)
+  --reuse: figures and tables from saved results; --reuse-mcmc: new runs and replicates, stored MCMC reference
   -> data/step4c_c_runs.csv, data/step4c_c_mcmc.csv, tables/step4c_c_table.csv, tables/step4c_checks.csv (C rows),
      figs/step4c_c_rounds.png
 """
@@ -54,18 +59,18 @@ def run_task(args):
 
 
 # ---------------------------------------------------------------- replicates of the resampled estimate
-def replicate(k, rep, j):
+def replicate(k, rep, j, extra=config.RS_EXTRA):
     d, shape = dataset(N, rep), shape_at(k)
     rng = config.rng(STEP, 2, k, rep, j)
     r0 = post.is_once(d, shape, config.M_DRAWS * config.M_ESCALATE, rng)
-    r = post.resample(d, shape, r0, rng)
+    r = post.resample(d, shape, r0, rng, extra=extra)
     return dict(j=j, rounds=r["rounds"], ok=r["rs_ok"], start_fail=not post.passes(r0), start_ess=r0["ess"],
                 ess=r["ess"], khat=r["khat"], stats=stats(r))
 
 
 def replicate_block(args):
-    k, rep, js = args
-    return [replicate(k, rep, j) for j in js]
+    k, rep, js, *extra = args
+    return [replicate(k, rep, j, *extra) for j in js]
 
 
 def replicates(pool, chosen):
@@ -103,6 +108,19 @@ def mcmc_task(args):
         W = sp.var(1, ddof=1).mean()
         rhat = max(rhat, float(np.sqrt(((h - 1) / h * W + sp.mean(1).var(ddof=1)) / W)))
     return dict(pooled=pooled, se=se, rhat=rhat, acc=acc)
+
+
+def stored_mcmc(chosen):
+    """The MCMC reference saved by an earlier full run (it does not depend on the resampler)."""
+    c = pd.read_csv(MCMC)
+    c = c[c.group == "any"]
+    ref = {}
+    for k, rep in chosen:
+        g = c[(c.offset == k) & (c.rep == rep)]
+        assert len(g) == len(STATS) * len(P), f"no stored MCMC for {(k, rep)}"
+        grid = lambda v: g.pivot(index="stat", columns="p", values=v).loc[list(STATS), list(P)].to_numpy()
+        ref[(k, rep)] = dict(pooled=grid("mcmc"), se=grid("mcmc_se"), rhat=g.rhat.iloc[0], acc=g.acceptance.iloc[0])
+    return ref
 
 
 def comparison(got, ref, df):
@@ -192,7 +210,7 @@ def figure(tab, cmp, commit):
     ax.set_yticks(y, [f"{k} sd ({q:g} IQR)" for k, q in zip(tab.offset_sd, tab.offset_iqr)])
     ax.invert_yaxis()
     ax.set_xlabel("runs (of 100)")
-    ax.set_title("(a) Stage at which each run ended, by prior offset", fontsize=10, loc="left", pad=36)
+    ax.set_title("(a) Stage at which each run first passed, by prior offset", fontsize=10, loc="left", pad=36)
     ax.legend(frameon=False, fontsize=8, ncol=3, loc="lower left", bbox_to_anchor=(-0.02, 0.99))
     ax = axes[1]
     if cmp is not None:
@@ -237,7 +255,8 @@ def main():
             if chosen:
                 got = replicates(pool, chosen)
                 print(f"replicates {time.time() - t0:.0f}s", flush=True)
-                ref = dict(zip(chosen, pool.map(mcmc_task, chosen, chunksize=1)))
+                ref = stored_mcmc(chosen) if "--reuse-mcmc" in sys.argv else \
+                    dict(zip(chosen, pool.map(mcmc_task, chosen, chunksize=1)))
                 print(f"MCMC {time.time() - t0:.0f}s", flush=True)
                 cmp = comparison(got, ref, df)
                 cmp.assign(commit=commit).to_csv(MCMC, index=False)

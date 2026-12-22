@@ -6,6 +6,7 @@ When: only after plain IS fails at M x 5 (ESS < 400 or k-hat > 0.7).
 Method (post.resample): fit mean and covariance of the weighted draws in z = (log(T-2), atanh S, m, log IQR);
 draw M = 20,000 fresh from g = 0.9 N(mean, 2 cov) + 0.1 prior; weights prop. to prior x L / g; at most
 3 rounds, each refitted to the previous round; flag the run if it still fails.
+This step checked the version without the extra round added in Step 4c (extra=0), so it still reproduces.
 
 Checks (the plan's rules):
   R1  on runs where plain IS passes, resampled = plain IS: no bias, same rule as C3
@@ -105,7 +106,7 @@ def r3_cell(args):
     out = []
     for rep in range(N):
         d, rng, _ = step0_dataset(check, model, n, rep)
-        r = post.is_posterior(d, config.SHAPE[model], rng, resample_step=True)
+        r = post.is_posterior(d, config.SHAPE[model], rng, resample_step=True, extra=0)
         out.append(dict(check=check, model=model, n=n, rep=rep, status=r["status"], rounds=r["rounds"],
                         first_ess=r["first_ess"], first_khat=r["first_khat"], escalated=int(r["escalated"]),
                         esc_ess=r.get("esc_ess", np.nan), esc_khat=r.get("esc_khat", np.nan),
@@ -167,7 +168,7 @@ def r1_dataset(args):
         plain_pass += post.passes(rp)
         rng = config.rng(STEP, 1, mi, n, rep, 1, j)
         r0 = post.is_once(d, shape, config.M_DRAWS, rng)
-        rr = post.resample(d, shape, r0, rng)
+        rr = post.resample(d, shape, r0, rng, extra=0)
         res.append(stats(rr))
         rounds.append(rr["rounds"]); ess_res.append(rr["ess"])
     return dict(model=model, n=n, rep=rep, plain=np.array(plain), res=np.array(res), plain_pass=plain_pass,
@@ -222,7 +223,7 @@ def r2_dataset(args):
     shape = config.SHAPE[model]
     stream = 0 if check == "C4" else 1
     d, rng0, th = step0_dataset(check, model, n, rep)
-    pipe = post.is_posterior(d, shape, rng0, resample_step=True)       # the pipeline's own run (= R3's)
+    pipe = post.is_posterior(d, shape, rng0, resample_step=True, extra=0)       # the pipeline's own run (= R3's)
     iqr, scale = th["IQR"], 1 / th["IQR"]
     # 100 resampled replicates, each from a fresh plain M x 5 run
     res, start_fail, rounds, esc_one = [], 0, [], None
@@ -230,7 +231,7 @@ def r2_dataset(args):
         rng = config.rng(STEP, 2, stream, rep, j)
         r0 = post.is_once(d, shape, config.M_DRAWS * config.M_ESCALATE, rng)
         start_fail += not post.passes(r0)
-        rr = post.resample(d, shape, r0, rng)
+        rr = post.resample(d, shape, r0, rng, extra=0)
         res.append(stats(rr)); rounds.append(rr["rounds"])
         if j == 0:
             esc_one = r0

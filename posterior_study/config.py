@@ -112,6 +112,8 @@ CI = (0.05, 0.95)              # central 90% interval
 RS_PRIOR_SHARE = 0.1
 RS_COV_SCALE = 2.0
 RS_MAX_ROUNDS = 3
+RS_EXTRA = 1                   # rounds always run after the first pass (Tal, 2026-12-22, Step 4c C1): a round that
+                               # passes right after a very poor start can still be too narrow. Step 3a used 0.
 RS_RIDGE = 1e-6                # numerical guard only: + 1e-6 x prior variance on the fitted covariance diagonal
 
 
