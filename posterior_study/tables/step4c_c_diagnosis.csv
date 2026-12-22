@@ -1,0 +1,7 @@
+split,replicates,datasets_tested,max_abs_z,share_z_above_2,bonferroni_limit_540,max_abs_diff,width_vs_mcmc,width_vs_mcmc_se,commit
+"all, any round",998,10,4.777,0.3963,3.909,0.02432,0.9945,0.0006695,c66baed code:fafd4d4a727d
+stopped at round 1,402,8,5.511,0.4259,3.909,0.05323,0.9872,0.001478,c66baed code:fafd4d4a727d
+"round 1, ESS 400-1,000",145,2,3.352,0.2037,3.909,0.05295,0.9803,0.003259,c66baed code:fafd4d4a727d
+"round 1, ESS 1,000-4,000",207,5,4.391,0.3259,3.909,0.04828,0.9892,0.001619,c66baed code:fafd4d4a727d
+"round 1, ESS 4,000+",50,0,,,3.909,,0.9987,0.001338,c66baed code:fafd4d4a727d
+stopped at round 2-3,596,10,2.999,0.07778,3.909,0.0078,0.9995,0.0004021,c66baed code:fafd4d4a727d

@@ -56,6 +56,14 @@ PRIORS = {
        ("P-C-P", "P-C-H", "P-C-L", "P-R-H", "P-R-L", "P-D-P", "P-Sym", "P-Dir")},
 }
 
+# ---------------------------------------------------------------- Step 4c diagnostic priors (plan, Step 4c A)
+# R's spreads, centred on right-skewed curves. They diagnose the q0.95 bias; they are not in the prior set,
+# and stay out of PRIORS because its order sets the Step 4 random streams.
+PRIORS_4C = {
+    "X-Skew": dict(prior_config.R, mS=np.arctanh(0.75)),                       # S = 0.75, T = T0
+    "X-Skew-H": dict(prior_config.R, mS=np.arctanh(0.75), mT=np.log(3.0 - 2)),   # S = 0.75, T = 3
+}
+
 # ---------------------------------------------------------------- Step 4 truths (12), plan v2
 # Prior study catalog (prior_config.CATALOG, probit excluded) + E7 supplementary curves (Prior Plan 7.2 #11).
 # Each entry: (cdf, ppf) of the curve in its own units; post.standard_truth rescales to median 0, IQR 1.
@@ -104,6 +112,8 @@ CI = (0.05, 0.95)              # central 90% interval
 RS_PRIOR_SHARE = 0.1
 RS_COV_SCALE = 2.0
 RS_MAX_ROUNDS = 3
+RS_EXTRA = 1                   # rounds always run after the first pass (Tal, 2026-12-22, Step 4c C1): a round that
+                               # passes right after a very poor start can still be too narrow. Step 3a used 0.
 RS_RIDGE = 1e-6                # numerical guard only: + 1e-6 x prior variance on the fitted covariance diagonal
 
 

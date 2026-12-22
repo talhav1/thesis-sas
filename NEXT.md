@@ -1,20 +1,19 @@
 # NEXT: the one task for Claude Code
 
-**Status: APPROVED (Tal, 2026-12-22)**
+**Status: NO APPROVED TASK**
 
 Status is one of: `NO APPROVED TASK` · `APPROVED (date)` · `DONE, WAITING FOR REVIEW`.
 Code starts only when it says `APPROVED`. Only Tal approves; the spec is written in the claude.ai Project.
 
 ## Task
-- **Step:** 4c, closing the open tests: parts A, B and C, all in this one task
-- **Full spec:** `posterior_study/PLAN.md`, section "Step 4c" (questions, priors, runs, reading rules, checks). Follow it exactly
-- **Question:** A: why is q₀.₉₅ too low for strongly right-skewed truths? B: what pushes the Step 2 tail medians outward? C: is resampling right when it needs rounds 2–3?
-- **What changes:** A: two new priors (X-Skew, X-Skew-H) on Step 4 datasets. B: IQR fixed at the truth on Step 1 datasets. C: prior on the median moved 3–6 prior sds from the truth
-- **Settings:** new scripts named `step4c_*.py`; new random streams use step offsets 41 (A), 42 (B), 43 (C); datasets and reruns keep their original streams. Keep the new priors out of `config.PRIORS`, whose order sets the Step 4 random streams. Steps 0–4b must still reproduce unchanged
-- **Expected result:** A: the bias shrinks clearly, more under X-Skew-H than X-Skew. B: open. C: resampled = MCMC, or round 2 never needed
-- **Checks and pass rules:** A1–A3, B1–B3, C1–C2 in the plan
-- **Deliver:** code; one table and one figure per part; one checks table (`tables/step4c_checks.csv`); one note, `posterior_study/notes/step4c_note.md`, < 10 lines per part. The note answers each question with the plan's reading rule and lists any choice the spec left open
-- **Not in this task:** Step 5, other priors or truths, changes to the prior set, add-ons
+- **Step:** –
+- **Question:** –
+- **What changes** (from which earlier step; everything else stays the same): –
+- **Settings:** –
+- **Expected result:** –
+- **Checks and pass rules:** –
+- **Deliver:** code, table, figure, checks table, note < 10 lines (`posterior_study/notes/`)
+- **Not in this task:** –
 - **Commit:** on a new branch, with a draft PR; do not merge
 
 ## How the loop works
