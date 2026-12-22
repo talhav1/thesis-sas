@@ -56,6 +56,14 @@ PRIORS = {
        ("P-C-P", "P-C-H", "P-C-L", "P-R-H", "P-R-L", "P-D-P", "P-Sym", "P-Dir")},
 }
 
+# ---------------------------------------------------------------- Step 4c diagnostic priors (plan, Step 4c A)
+# R's spreads, centred on right-skewed curves. They diagnose the q0.95 bias; they are not in the prior set,
+# and stay out of PRIORS because its order sets the Step 4 random streams.
+PRIORS_4C = {
+    "X-Skew": dict(prior_config.R, mS=np.arctanh(0.75)),                       # S = 0.75, T = T0
+    "X-Skew-H": dict(prior_config.R, mS=np.arctanh(0.75), mT=np.log(3.0 - 2)),   # S = 0.75, T = 3
+}
+
 # ---------------------------------------------------------------- Step 4 truths (12), plan v2
 # Prior study catalog (prior_config.CATALOG, probit excluded) + E7 supplementary curves (Prior Plan 7.2 #11).
 # Each entry: (cdf, ppf) of the curve in its own units; post.standard_truth rescales to median 0, IQR 1.
