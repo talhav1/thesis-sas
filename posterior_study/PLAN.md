@@ -143,7 +143,7 @@ All checks must pass before results are read. They confirm the approximations; t
   - Coverage vs. Step 7 class: one point per prior–truth pair
 - **Appendix:** width and bias heat maps; profile figures
 - **Size and runtime:** 12 × 11 × 4 × 1,000 = 528,000 IS runs, about 2 h on two cores. Run per truth as resumable shards (≈ 9 min each); no change to the grid. Actual: 47 min on 4 workers. Shards (131 MB) not committed; `step4_run.py` regenerates them
-- **Result:** yes, the class predicts coverage. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.92–1.00, worst 0.79. Outside: median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
+- **Result:** the class predicts coverage mostly in one direction. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.92–1.00, worst 0.79. Outside: anywhere from about 0 to 1, median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
 - **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior (n = 100); not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better (tested in Step 4b)
 
 **Step 4b — per-tail class (extension, no new simulation) — done, results approved 2026-12-22**
