@@ -14,9 +14,9 @@ Checks `tables/step4c_checks.csv`; ± is one Monte Carlo SE. The shared code cha
 
 ## B. Step 2 outward bias
 - **Question:** does the T–IQR trade-off push the tail medians outward under a probit truth? IQR fixed at 1, 8,000 runs; `step4c_b_iqr.py`, `tables/step4c_b_table.csv`, `figs/step4c_b_iqr.png`. B1–B3 pass (0 flagged).
-- **Prior R, n = 100: the trade-off explains it.** Bias q₀.₀₅ −0.023 → −0.002 ± 0.004, q₀.₉₅ +0.023 → +0.001 ± 0.004 (94% removed, ± 15–16%).
+- **Prior R, n = 100: the trade-off explains it (at this n; see below for n = 20).** Bias q₀.₀₅ −0.023 → −0.002 ± 0.004, q₀.₉₅ +0.023 → +0.001 ± 0.004 (94% removed, ± 15–16%).
 - **Prior P-Sym, n = 100: small and partly unexplained.** ∓0.055 → −0.018 / +0.018 ± 0.007, about 2.6 SE from zero; 68% ± 8% removed.
-- **Surprise:** under R the effect appears only at larger n; at n = 20 fixing the IQR changes nothing (+0.019 → +0.017 at q₀.₉₅).
+- **Surprise:** under R the effect appears only at larger n; at n = 20 fixing the IQR changes nothing (+0.019 → +0.017 ± 0.0045 at q₀.₉₅, still 3.8 SE from zero), so a small bias there has another, unknown source. *(Reworded in review, 2026-12-22.)*
 
 ## C. Resampling rounds 2–3
 - **Question:** is resampling still right when one round is not enough? `step4c_c_rounds.py`, `tables/step4c_c_table.csv`, `figs/step4c_c_rounds.png`. Rounds 2–3 were needed: 0, 0, 33 and 89 of 100 runs at 3, 4, 5, 6 sds; 2 runs flagged, both at 6 sds and correctly. C2 passes.

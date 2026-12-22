@@ -117,7 +117,7 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Why:** concentrated or mis-centred priors may leave too few prior draws where the likelihood is (Step 0 C6: up to 3% failures when the truth sits in the prior's tails)
 - **When:** only after IS fails at M × 5 (ESS < 400 or k̂ > 0.7)
 - **Method:** fit mean and covariance of the weighted draws in z = (log(T−2), atanh S, m, log IQR). Draw M fresh from the proposal g = 0.9 · N(mean, 2 · cov) + 0.1 · prior. Weights ∝ prior · L / g. Repeat at most 3 times; flag the run if it still fails
-  - *(changed 2026-12-22, Tal, after Step 4c C1; copy to the master)* After the first round that passes, always run one more round, fitted the same way; its result is the one used, and it must pass too. Step 3a itself was checked without this extra round
+  - *(changed 2026-12-22, Tal, after Step 4c C1)* After the first round that passes, always run one more round, fitted the same way; its result is the one used, and it must pass too. Step 3a itself was checked without this extra round
   - The 0.1 prior share keeps the weights bounded where g is thin
 - **Checks:**
   - R1: on runs where plain IS passes, resampled = plain IS (no bias, same rule as C3)
@@ -156,7 +156,7 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Outputs:** table, figure (coverage vs. class, pair next to per-tail), checks table, note < 10 lines
 - **Result:** B1–B3 pass. At n = 100 (q₀.₀₅ / q₀.₉₅): false alarms 20% → 7% / 30% → 2%; missed failures 12% → 11% / 2% → 13%; cells on the wrong side 20 → 11 / 22 → 11 of 120. Central 50% has no under-covering cell at any n. The new misses at q₀.₉₅ are central 90% cells, mostly right-skewed truths high in the prior
 
-**Step 4c — closing the open tests — approved by Tal 2026-12-22, not run yet**
+**Step 4c — closing the open tests — done, results approved 2026-12-22 (PR #3)**
 
 *A. Right-skew test*
 - **Question:** is q₀.₉₅ too low for InvGauss(1) and SAS-heavy-skew (Step 4) because every prior is centred on a less skewed, lighter-tailed curve?
@@ -185,6 +185,11 @@ All checks must pass before results are read. They confirm the approximations; t
 - B3: the IQR is exactly 1 in every draw of the fixed-IQR runs
 - C1: resampled = MCMC, z-tests against Monte Carlo SE, Bonferroni 5% over all tests; MCMC R-hat ≤ 1.01 (only if some run needed round 2 or 3)
 - C2: every run counted once, per offset; no run failing ESS ≥ 400 or k̂ ≤ 0.7 left unflagged
+
+- **Result (approved by Tal 2026-12-22; PR #3, note `notes/step4c_note.md`; all checks pass):**
+  - *A:* centring is a large part of the cause, not all of it. q₀.₉₅ bias removed vs. R at n = 100: InvGauss 31% (X-Skew) / 67% (X-Skew-H); SAS-heavy-skew 53% / 75.1% ± 2.0% (on the 75% line, and the bias turns positive, +0.19 IQR). Both skew and tail weight matter. Coverage under X-Skew-H ≥ 0.99, at 2.5–3 times R's width. What is left for InvGauss grows with n (−0.25 → −0.38 IQR); next suspect, not tested: how little the Bruceton data say about the tail
+  - *B:* at n = 100 the T–IQR trade-off explains the bias under R (q₀.₉₅ +0.023 → +0.001 ± 0.004); under P-Sym about a third remains (+0.055 → +0.018 ± 0.007). At n = 20 a small bias remains under R too (+0.017 ± 0.0045), source unknown
+  - *C:* rounds 2–3 are right (max |z| 3.49, limit 3.91). The first version failed C1 (4.78): runs that stopped after round 1 could be about 1.3% too narrow. Fix: one more round after the first pass (Step 3a). Step 4 rerun in full with it: coverage changes by at most 0.001, class summaries unchanged. Limitation: round 3 barely tested, 6-sd offsets not compared with MCMC
 
 **Dropped (Tal, 2026-12-22):** SBC coverage of the 26 resampled Step 0 runs: too few to measure coverage, and 14 of them already match MCMC (Step 3a R2)
 
