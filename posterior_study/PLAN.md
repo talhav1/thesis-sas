@@ -155,6 +155,11 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Outputs:** table, figure (coverage vs. class, pair next to per-tail), checks table, note < 10 lines
 - **Result:** B1–B3 pass. At n = 100 (q₀.₀₅ / q₀.₉₅): false alarms 20% → 7% / 30% → 2%; missed failures 12% → 11% / 2% → 13%; cells on the wrong side 20 → 11 / 22 → 11 of 120. Central 50% has no under-covering cell at any n. The new misses at q₀.₉₅ are central 90% cells, mostly right-skewed truths high in the prior
 
+**Right-skew test — proposed 2026-12-22, not approved or run**
+- **Question:** is q₀.₉₅ too low for strongly right-skewed truths (Step 4) because every prior is centred on a less skewed curve?
+- **Change from Step 4:** one added prior centred on strong right skew (centre and spread to be set before approval); truths InvGauss and SAS-heavy-skew only; same datasets, everything else the same
+- **Reading:** if the q₀.₉₅ bias mostly disappears, the cause is centring; if it stays, centring is not enough and the next suspect is what the Bruceton data can tell about the tail (Step 4 already ruled out a SAS-family gap)
+
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
 6. Real-data case study: where the priors agree or split, per tail
@@ -173,5 +178,6 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ---
 
-## Next action (2026-12-22)
-Steps 0–4 done. Step 5 needs detailing in the master plan (question, outputs, checks) and the Dror and AWE data in the repo before it can be built. Tal will do this later. Open items for review: `notes/handoff_2026-12-22.md`.
+## Next action
+See `NEXT.md` in the repo root: it holds the one approved task, if there is one.
+Open items: Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo; the right-skew test needs its prior's centre and spread. Earlier review items: `notes/handoff_2026-12-22.md`.

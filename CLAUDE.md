@@ -1,9 +1,15 @@
 # CLAUDE.md — working rules
 
+## Start here: NEXT.md
+- Read `NEXT.md` first. It holds the one task to do now.
+- Status `APPROVED`: do only that task, write the step note, set the status to `DONE, WAITING FOR REVIEW`, and stop.
+- Any other status: do not start study work. Tell Tal there is no approved task.
+- Never set `APPROVED` yourself; only Tal approves.
+
 ## Where things are decided
 - The plan is the claude.ai Project doc `Posterior_Study_Plan.md` (and `Prior_Study_Plan.md` for all SAS math).
   The plan decides **what** to do; this file decides **how**.
-- A copy of the posterior plan lives in `posterior_study/PLAN.md` (read it first; its last section is the next action).
+- A copy of the posterior plan lives in `posterior_study/PLAN.md` (background for the task in `NEXT.md`).
 - Build only on what the plan and `Current_State.md` list. Extras are proposed in the step note, never run.
 
 ## Step-by-step protocol
@@ -12,7 +18,7 @@
    (question → computed → result → surprises).
 3. **Step 0 checks must all pass before any result is read.** A failing check is fixed in the code,
    never by loosening its pass rule. A pass rule changes only with Tal's approval, recorded in the plan.
-4. Commit only when Tal asks.
+4. Commit only when Tal asks. The Commit line of an `APPROVED` task in `NEXT.md` counts as asking. Never merge to `main` from Claude Code.
 
 ## Code
 - `prior_study/core.py` is the SAS math. Import it; do not copy or edit it.
