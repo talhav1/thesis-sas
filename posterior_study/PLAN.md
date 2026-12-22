@@ -1,7 +1,7 @@
 # Posterior Study — Plan (v2, 2026-12-21; v1 2026-12-20)
 
 *Copy of the claude.ai Project doc `claude/Posterior_Study_Plan.md`, made 2026-12-21 so Claude Code can read it. The Project doc is the master; if they differ, ask Tal.*
-*Status update 2026-12-22 (Claude Code, for Tal to copy to the master): Steps 3a, 3, 4 marked done with commits and results; Step 2 surprise, Step 4 runtime and Next action updated. Summary: `notes/handoff_2026-12-22.md`.*
+*Status update 2026-12-22 (Claude Code, for Tal to copy to the master): Steps 3a, 3, 4 marked done with commits and results; Step 4b done and approved; Step 2 surprise, Step 4 runtime and Next action updated. Summary: `notes/handoff_2026-12-22.md`.*
 
 **Changes from v1 (approved by Tal 2026-12-21):** Steps 3–4 detailed (prior set × probit and non-probit truths); new Step 3a (resampling step, built and checked before Step 3); posterior-of-T check added to Step 3.
 
@@ -144,7 +144,16 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Appendix:** width and bias heat maps; profile figures
 - **Size and runtime:** 12 × 11 × 4 × 1,000 = 528,000 IS runs, about 2 h on two cores. Run per truth as resumable shards (≈ 9 min each); no change to the grid. Actual: 47 min on 4 workers. Shards (131 MB) not committed; `step4_run.py` regenerates them
 - **Result:** yes, the class predicts coverage. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.92–1.00, worst 0.79. Outside: median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
-- **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior (n = 100); not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better
+- **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior (n = 100); not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better (tested in Step 4b)
+
+**Step 4b — per-tail class (extension, no new simulation) — done, results approved 2026-12-22**
+- **Question:** does each tail's own position in the prior predict that tail's coverage better than the pair class (worse of the two tails)?
+- **Definition:** same cut-offs as Step 7, one tail at a time. q₀.₀₅ uses the prior percentile of the truth's R₀₅; q₀.₉₅ uses that of R₉₅. Central 50% = percentile in [0.25, 0.75]; central 90% = in [0.05, 0.95] but not in the central 50%; otherwise outside. P0 left out, as before
+- **Input:** committed tables only (`e7_matrix.csv` percentiles, `step4_metrics_full.csv` coverage)
+- **Compare, pair class vs. per-tail class, per tail and n:** median and worst coverage per class; *false alarms* = share of outside cells not under-covering; *missed failures* = share of inside cells (central 50% or 90%) under-covering. Under-covering = coverage below 90% − 2 SE (0.881)
+- **Checks:** B1 the worse of the two per-tail classes equals the Step 7 class in all 120 pairs; B2 pair-class medians equal the committed `step4_class_summary.csv`; B3 120 cells per tail and n, none missing
+- **Outputs:** table, figure (coverage vs. class, pair next to per-tail), checks table, note < 10 lines
+- **Result:** B1–B3 pass. At n = 100 (q₀.₀₅ / q₀.₉₅): false alarms 20% → 7% / 30% → 2%; missed failures 12% → 11% / 2% → 13%; cells on the wrong side 20 → 11 / 22 → 11 of 120. Central 50% has no under-covering cell at any n. The new misses at q₀.₉₅ are central 90% cells, mostly right-skewed truths high in the prior
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)

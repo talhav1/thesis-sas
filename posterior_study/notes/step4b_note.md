@@ -1,4 +1,4 @@
-# Step 4b — per-tail class (2026-12-22, awaiting Tal's review)
+# Step 4b — per-tail class (2026-12-22, approved by Tal 2026-12-22)
 
 - **Question:** does each tail's own position in the prior predict that tail's coverage better than the pair class (worse of the two tails)? No new simulation. `step4b_tail_class.py`; tables `step4b_summary.csv`, `step4b_cells.csv`; figure `figs/step4b_tail_class.png`; checks `step4b_checks.csv` 3/3 pass. P0 left out.
 - **Mostly yes (n = 100, q₀.₀₅ / q₀.₉₅):** cells on the wrong side fall from 20 / 22 to 11 / 11 of 120.
