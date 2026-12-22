@@ -124,9 +124,9 @@ def figure(full, red, commit):
         axes[1, c].set_xlabel("n (trials)")
     axes[0, 0].set_ylabel("bias of q₀.₉₅ (IQR units)")
     axes[1, 0].set_ylabel("coverage of q₀.₉₅ (90% interval)")
-    axes[1, 0].legend(frameon=False, fontsize=9, loc="lower left")
+    axes[1, 1].legend(frameon=False, fontsize=9, loc="lower left")
     finish(fig, "Step 4c A — q₀.₉₅ for two right-skewed truths; priors centred at S = 0 (R) or S = 0.75; bars ±2 MC SE",
-           HERE / "figs" / "step4c_a_skew.png", commit, plt)
+           HERE / "figs" / "step4c_a_skew.png", commit, plt, top=0.99)
 
 
 def main():

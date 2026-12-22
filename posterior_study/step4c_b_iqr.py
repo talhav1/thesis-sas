@@ -75,7 +75,7 @@ def checks(df, free):
     rows.append(chk("B2 run accounting", "cells where plain + resampled + flagged ≠ 1,000", bad, "= 0", bad == 0, "8 cells"))
     off, tot = int(df.iqr_not_1.sum()), int(df.iqr_draws.sum())
     rows.append(chk("B3 IQR fixed", "draws with IQR ≠ 1 (exact comparison)", off, "= 0", off == 0 and tot > 0,
-                    f"{tot:,} draws checked, including failed first attempts"))
+                    f"{tot:,} draw evaluations checked (each draw is evaluated twice), including failed first attempts"))
     return rows
 
 
@@ -114,7 +114,7 @@ def figure(full, commit):
         ax.set_xlabel("n (trials)")
     axes[0, 0].legend(frameon=False, fontsize=9)
     finish(fig, "Step 4c B — tail bias under a probit truth, IQR free vs fixed; same datasets; bars ±2 MC SE",
-           HERE / "figs" / "step4c_b_iqr.png", commit, plt)
+           HERE / "figs" / "step4c_b_iqr.png", commit, plt, top=0.99)
 
 
 def main():

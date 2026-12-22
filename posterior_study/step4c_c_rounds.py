@@ -59,7 +59,8 @@ def replicate(k, rep, j):
     rng = config.rng(STEP, 2, k, rep, j)
     r0 = post.is_once(d, shape, config.M_DRAWS * config.M_ESCALATE, rng)
     r = post.resample(d, shape, r0, rng)
-    return dict(j=j, rounds=r["rounds"], ok=r["rs_ok"], start_fail=not post.passes(r0), stats=stats(r))
+    return dict(j=j, rounds=r["rounds"], ok=r["rs_ok"], start_fail=not post.passes(r0), start_ess=r0["ess"],
+                ess=r["ess"], khat=r["khat"], stats=stats(r))
 
 
 def replicate_block(args):
@@ -215,7 +216,7 @@ def figure(tab, cmp, commit):
     for a in axes:
         a.spines[["top", "right"]].set_visible(False)
     finish(fig, "Step 4c C — prior median moved 3–6 prior sds from the truth; probit truth, prior R, n = 100",
-           HERE / "figs" / "step4c_c_rounds.png", commit, plt)
+           HERE / "figs" / "step4c_c_rounds.png", commit, plt, top=0.99)
 
 
 def main():
