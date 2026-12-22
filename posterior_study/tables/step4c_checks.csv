@@ -8,8 +8,8 @@ step,check,metric,value,threshold,passed,note,commit
 4c,B2 flagged runs,runs still failing after M × 5 and resampling,0,= 0,PASS,"8,000 runs: plain 8,000 (of which M × 5: 0), resampled 0, flagged 0; max rounds 0; min ESS 1528, max k̂ 0.46; all-fire / no-fire datasets 0",d9a0b0f code:a074ae29a4b5
 4c,B2 run accounting,"cells where plain + resampled + flagged ≠ 1,000",0,= 0,PASS,8 cells,d9a0b0f code:a074ae29a4b5
 4c,B3 IQR fixed,draws with IQR ≠ 1 (exact comparison),0,= 0,PASS,"320,000,000 draw evaluations checked (each draw is evaluated twice), including failed first attempts",d9a0b0f code:a074ae29a4b5
-4c,C1 MCMC reference,max split R-hat over q_p,1.000e+00,≤ 1.01,PASS,max MC SE of the compared points 0.0025 IQR; acceptance 0.29–0.29,d9a0b0f code:a074ae29a4b5
-4c,C1 info: replicates,replicates drawn; flagged among them,2500; 4,info,info,replicates in the 'needed 2-3' group that used round 3: 13; one pipeline run vs MCMC: max |difference| 0.061 IQR,d9a0b0f code:a074ae29a4b5
-4c,C1 resampled = MCMC,"max |mean resampled − MCMC| / combined MC SE, 540 tests",4.777e+00,< 3.91,FAIL,"10 datasets × 2 replicate groups × 27 points; max |z| needed 2-3 2.80, any 4.78; max |difference| 0.0243 IQR; largest: offset 5, rep 28, any, hi p=0.7 (z = -4.78)",d9a0b0f code:a074ae29a4b5
-4c,C2 flagging,runs where failing ESS ≥ 400 or k̂ ≤ 0.7 and the flag disagree,0,= 0,PASS,2 flagged (correct flagging is not a failure),d9a0b0f code:a074ae29a4b5
-4c,C2 run accounting,offsets where plain + resampled + flagged ≠ 100,0,= 0,PASS,"400 runs: plain 104 (of which M × 5: 76), resampled 294, flagged 2; max rounds 3; min ESS 16, max k̂ 0.90; all-fire / no-fire datasets 0",d9a0b0f code:a074ae29a4b5
+4c,C1 MCMC reference,max split R-hat over q_p,1.000e+00,≤ 1.01,PASS,max MC SE of the compared points 0.0025 IQR; acceptance 0.29–0.29,c66baed code:fafd4d4a727d
+4c,C1 info: replicates,replicates drawn; flagged among them,2500; 4,info,info,replicates in the 'needed 2-3' group that used round 3: 13; one pipeline run vs MCMC: max |difference| 0.051 IQR,c66baed code:fafd4d4a727d
+4c,C1 resampled = MCMC,"max |mean resampled − MCMC| / combined MC SE, 540 tests",3.487e+00,< 3.91,PASS,"10 datasets × 2 replicate groups × 27 points; max |z| needed 2-3 2.91, any 3.49; max |difference| 0.0085 IQR; largest: offset 5, rep 28, any, med p=0.5 (z = -3.49)",c66baed code:fafd4d4a727d
+4c,C2 flagging,runs where failing ESS ≥ 400 or k̂ ≤ 0.7 and the flag disagree,0,= 0,PASS,2 flagged (correct flagging is not a failure),c66baed code:fafd4d4a727d
+4c,C2 run accounting,offsets where plain + resampled + flagged ≠ 100,0,= 0,PASS,"400 runs: plain 104 (of which M × 5: 76), resampled 294, flagged 2; max rounds 3; min ESS 16, max k̂ 0.90; all-fire / no-fire datasets 0",c66baed code:fafd4d4a727d

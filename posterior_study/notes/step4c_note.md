@@ -1,6 +1,6 @@
 # Step 4c — closing the open tests (2026-12-22)
 
-**Status: parts A and B pass all checks; part C fails check C1, so C is not closed. Needs Tal's decision (end of part C).**
+**Status: all Step 4c checks pass; Step 4 rerun still pending. C1 failed at first; fixed in the code with Tal's approval (one more round after the first pass), pass rule unchanged.**
 Checks `tables/step4c_checks.csv`; ± is one Monte Carlo SE. The shared code change (`post.prior_moments` accepts another prior median or a fixed IQR) leaves earlier steps unchanged: Steps 1–2 in full and samples of Steps 0, 3 and 3a rerun identically; Step 4 is covered by A1.
 
 ## A. Right-skew test
@@ -20,11 +20,10 @@ Checks `tables/step4c_checks.csv`; ± is one Monte Carlo SE. The shared code cha
 
 ## C. Resampling rounds 2–3
 - **Question:** is resampling still right when one round is not enough? `step4c_c_rounds.py`, `tables/step4c_c_table.csv`, `figs/step4c_c_rounds.png`. Rounds 2–3 were needed: 0, 0, 33 and 89 of 100 runs at 3, 4, 5, 6 sds; 2 runs flagged, both at 6 sds and correctly. C2 passes.
-- **C1 FAILS: max |z| 4.78, limit 3.91** (540 tests, 10 datasets, all at 5 sds; MCMC R-hat 1.000). It fails only when all replicates are pooled, whatever their round (8 of 270 tests over the limit).
-- **Replicates that needed round 2–3 match MCMC:** max |z| 2.80, max difference 0.008 IQR. So the answer to the question itself is yes.
-- **The problem is stopping after round 1** (`step4c_c_diagnose.py`, `tables/step4c_c_diagnosis.csv`). Here plain IS at M × 5 has ESS of about 5, so the first proposal is poor. It can still pass ESS ≥ 400 and k̂ ≤ 0.7, with intervals 1.3% ± 0.15% too narrow on average (errors up to 0.05 IQR). ESS and k̂ do not catch this.
-- **Effect on earlier results: likely negligible.** Step 3 had 0 resampled runs, Step 4 had 40 of 528,000, and Step 3a R2 matched MCMC on real failures.
-- **Decision for Tal:** (1) always run one more round after the first pass, then rerun C1 and the 40 Step 4 runs; or (2) keep the code and record the limit: one-round results are slightly too narrow when plain IS has almost no effective draws. I suggest (1). Neither has been done.
+- **Yes, after a fix.** Resampled = MCMC: max |z| 3.49, limit 3.91 (540 tests, 10 datasets, all at 5 sds; MCMC R-hat 1.000); max difference 0.009 IQR. Replicates that needed round 2–3: max |z| 2.91.
+- **Surprise, the first version failed C1 (max |z| 4.78),** because of runs that stopped after round 1, not rounds 2–3. With plain IS at ESS of about 5, the first proposal is poor; round 1 could still pass ESS and k̂ with intervals 1.3% ± 0.15% too narrow (`step4c_c_diagnose.py`, `tables/step4c_c_diagnosis.csv`, old version).
+- **Fix:** `post.resample` always runs one more round after the first pass. The MCMC reference was reused, since it does not depend on the resampler. Step 3a keeps the old version (`extra=0`), so it still reproduces.
+- **Effect on earlier results:** pending: the full Step 4 rerun with the fixed resampler is still running.
 - **Not covered:** the "first 10" rule picks only 5-sd runs, so round 3 is barely tested (13 of 1,000 replicates) and 6 sds not at all.
 
 ## Choices the spec left open

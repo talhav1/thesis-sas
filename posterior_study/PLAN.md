@@ -117,6 +117,7 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Why:** concentrated or mis-centred priors may leave too few prior draws where the likelihood is (Step 0 C6: up to 3% failures when the truth sits in the prior's tails)
 - **When:** only after IS fails at M × 5 (ESS < 400 or k̂ > 0.7)
 - **Method:** fit mean and covariance of the weighted draws in z = (log(T−2), atanh S, m, log IQR). Draw M fresh from the proposal g = 0.9 · N(mean, 2 · cov) + 0.1 · prior. Weights ∝ prior · L / g. Repeat at most 3 times; flag the run if it still fails
+  - *(changed 2026-12-22, Tal, after Step 4c C1; copy to the master)* After the first round that passes, always run one more round, fitted the same way; its result is the one used, and it must pass too. Step 3a itself was checked without this extra round
   - The 0.1 prior share keeps the weights bounded where g is thin
 - **Checks:**
   - R1: on runs where plain IS passes, resampled = plain IS (no bias, same rule as C3)
