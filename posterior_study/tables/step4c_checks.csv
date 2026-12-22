@@ -1,9 +1,9 @@
 step,check,metric,value,threshold,passed,note,commit
-4c,A info: priors as specified,"prior median of R₉₅ (plan: R 1.22, X-Skew 1.72, X-Skew-H 2.35)","R 1.22, X-Skew 1.71, X-Skew-H 2.34",info,info,"max difference 0.006; true R₉₅ (plan 2.60, 2.21): InvGauss(1) 2.60, SAS-heavy-skew 2.21",d9a0b0f code:a074ae29a4b5
-4c,A1 R rerun = Step 4,values differing from step4_metrics_full.csv at its stored 6 digits,0,= 0,PASS,"1,440 values: 2 truths × 4 n × 9 p × 20 columns; max relative difference 0.0e+00",d9a0b0f code:a074ae29a4b5
-4c,A2 paired data,"every (truth, n, rep): one dataset hash across R, X-Skew, X-Skew-H",1,= 1,PASS,"8,000 datasets, regenerated separately for each prior",d9a0b0f code:a074ae29a4b5
-4c,A3 flagged runs,runs still failing after M × 5 and resampling,0,= 0,PASS,"24,000 runs: plain 24,000 (of which M × 5: 39), resampled 0, flagged 0; max rounds 0; min ESS 404, max k̂ 0.68; all-fire / no-fire datasets 0",d9a0b0f code:a074ae29a4b5
-4c,A3 run accounting,"cells where plain + resampled + flagged ≠ 1,000",0,= 0,PASS,24 cells,d9a0b0f code:a074ae29a4b5
+4c,A info: priors as specified,"prior median of R₉₅ (plan: R 1.22, X-Skew 1.72, X-Skew-H 2.35)","R 1.22, X-Skew 1.71, X-Skew-H 2.34",info,info,"max difference 0.006; true R₉₅ (plan 2.60, 2.21): InvGauss(1) 2.60, SAS-heavy-skew 2.21",c2a633e code:fafd4d4a727d
+4c,A1 R rerun = Step 4,values differing from step4_metrics_full.csv at its stored 6 digits,0,= 0,PASS,"1,440 values: 2 truths × 4 n × 9 p × 20 columns; max relative difference 0.0e+00",c2a633e code:fafd4d4a727d
+4c,A2 paired data,"every (truth, n, rep): one dataset hash across R, X-Skew, X-Skew-H",1,= 1,PASS,"8,000 datasets, regenerated separately for each prior",c2a633e code:fafd4d4a727d
+4c,A3 flagged runs,runs still failing after M × 5 and resampling,0,= 0,PASS,"24,000 runs: plain 24,000 (of which M × 5: 39), resampled 0, flagged 0; max rounds 0; min ESS 404, max k̂ 0.68; all-fire / no-fire datasets 0",c2a633e code:fafd4d4a727d
+4c,A3 run accounting,"cells where plain + resampled + flagged ≠ 1,000",0,= 0,PASS,24 cells,c2a633e code:fafd4d4a727d
 4c,B1 paired data,runs whose dataset hash differs from the Step 2 / Step 3 run,0,= 0,PASS,"8,000 runs matched on (prior, n, rep)",d9a0b0f code:a074ae29a4b5
 4c,B2 flagged runs,runs still failing after M × 5 and resampling,0,= 0,PASS,"8,000 runs: plain 8,000 (of which M × 5: 0), resampled 0, flagged 0; max rounds 0; min ESS 1528, max k̂ 0.46; all-fire / no-fire datasets 0",d9a0b0f code:a074ae29a4b5
 4c,B2 run accounting,"cells where plain + resampled + flagged ≠ 1,000",0,= 0,PASS,8 cells,d9a0b0f code:a074ae29a4b5

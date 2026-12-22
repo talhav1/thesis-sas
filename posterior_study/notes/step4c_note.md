@@ -1,6 +1,6 @@
 # Step 4c — closing the open tests (2026-12-22)
 
-**Status: all Step 4c checks pass; Step 4 rerun still pending. C1 failed at first; fixed in the code with Tal's approval (one more round after the first pass), pass rule unchanged.**
+**Status: all checks pass. C1 failed at first; fixed in the code with Tal's approval (one more round after the first pass), pass rule unchanged.**
 Checks `tables/step4c_checks.csv`; ± is one Monte Carlo SE. The shared code change (`post.prior_moments` accepts another prior median or a fixed IQR) leaves earlier steps unchanged: Steps 1–2 in full and samples of Steps 0, 3 and 3a rerun identically; Step 4 is covered by A1.
 
 ## A. Right-skew test
@@ -23,7 +23,7 @@ Checks `tables/step4c_checks.csv`; ± is one Monte Carlo SE. The shared code cha
 - **Yes, after a fix.** Resampled = MCMC: max |z| 3.49, limit 3.91 (540 tests, 10 datasets, all at 5 sds; MCMC R-hat 1.000); max difference 0.009 IQR. Replicates that needed round 2–3: max |z| 2.91.
 - **Surprise, the first version failed C1 (max |z| 4.78),** because of runs that stopped after round 1, not rounds 2–3. With plain IS at ESS of about 5, the first proposal is poor; round 1 could still pass ESS and k̂ with intervals 1.3% ± 0.15% too narrow (`step4c_c_diagnose.py`, `tables/step4c_c_diagnosis.csv`, old version).
 - **Fix:** `post.resample` always runs one more round after the first pass. The MCMC reference was reused, since it does not depend on the resampler. Step 3a keeps the old version (`extra=0`), so it still reproduces.
-- **Effect on earlier results:** pending: the full Step 4 rerun with the fixed resampler is still running.
+- **Effect on earlier results:** negligible. Step 3 had no resampled runs. Step 4 was rerun in full (40 of 528,000 runs resampled, 0 flagged): 17 of 528 cells change, coverage by at most 0.001, width by 0.0004 and bias by 0.0001 IQR; coverage at q₀.₀₅, q₀.₉₅ and the Step 4 and 4b class summaries do not change. All Step 4, 4b and 4c checks pass.
 - **Not covered:** the "first 10" rule picks only 5-sd runs, so round 3 is barely tested (13 of 1,000 replicates) and 6 sds not at all.
 
 ## Choices the spec left open

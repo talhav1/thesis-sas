@@ -1,6 +1,6 @@
 # NEXT: the one task for Claude Code
 
-**Status: APPROVED (Tal, 2026-12-22)**
+**Status: DONE, WAITING FOR REVIEW**
 
 Status is one of: `NO APPROVED TASK` · `APPROVED (date)` · `DONE, WAITING FOR REVIEW`.
 Code starts only when it says `APPROVED`. Only Tal approves; the spec is written in the claude.ai Project.
