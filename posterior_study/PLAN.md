@@ -155,10 +155,37 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Outputs:** table, figure (coverage vs. class, pair next to per-tail), checks table, note < 10 lines
 - **Result:** B1–B3 pass. At n = 100 (q₀.₀₅ / q₀.₉₅): false alarms 20% → 7% / 30% → 2%; missed failures 12% → 11% / 2% → 13%; cells on the wrong side 20 → 11 / 22 → 11 of 120. Central 50% has no under-covering cell at any n. The new misses at q₀.₉₅ are central 90% cells, mostly right-skewed truths high in the prior
 
-**Right-skew test — proposed 2026-12-22, not approved or run**
-- **Question:** is q₀.₉₅ too low for strongly right-skewed truths (Step 4) because every prior is centred on a less skewed curve?
-- **Change from Step 4:** one added prior centred on strong right skew (centre and spread to be set before approval); truths InvGauss and SAS-heavy-skew only; same datasets, everything else the same
-- **Reading:** if the q₀.₉₅ bias mostly disappears, the cause is centring; if it stays, centring is not enough and the next suspect is what the Bruceton data can tell about the tail (Step 4 already ruled out a SAS-family gap)
+**Step 4c — closing the open tests — approved by Tal 2026-12-22, not run yet**
+
+*A. Right-skew test*
+- **Question:** is q₀.₉₅ too low for InvGauss(1) and SAS-heavy-skew (Step 4) because every prior is centred on a less skewed, lighter-tailed curve?
+- **Why two priors:** both truths are heavy-tailed as well as skewed (InvGauss T = 3.12, S = 0.83; SAS-heavy-skew T = 3.0, S = 0.6), so one prior could not separate the two causes
+- **New priors (R's spreads: sd 0.806 on log(T − 2), sd 0.280 on atanh S):** X-Skew, centre S = 0.75, T = T₀ = 2.412 (prior median of R₉₅ = 1.72); X-Skew-H, centre S = 0.75, T = 3.0 (prior median of R₉₅ = 2.35). True R₉₅: 2.60 and 2.21; R's prior median: 1.22
+- **Runs:** 2 truths × 2 new priors × 4 n × 1,000, on the Step 4 datasets; prior R rerun on the same datasets with its Step 4 random streams, for paired comparison. Everything else as Step 4
+- **Reading (q₀.₉₅ bias at n = 100, per truth and new prior):** reduction = 1 − |bias| / |bias under R|. At least 75%: centring is the cause; under 25%: it is not; in between: part of the cause. X-Skew vs. X-Skew-H separates skew from tail weight. If centring is not enough, the next suspect is how little the Bruceton data say about the tail (Step 4 already ruled out a SAS-family gap)
+- **Limit:** these priors are built around the two truths. They diagnose the cause; they do not join the prior set
+
+*B. Step 2 outward bias*
+- **Question:** does the trade-off between T and the IQR push the tail medians outward under a probit truth?
+- **Change from Steps 2–3:** IQR fixed at the truth (sd of log IQR = 0); the median keeps its prior
+- **Runs:** probit truth, Step 1 datasets, priors R and P-Sym (largest bias), 4 n × 1,000; compared per dataset with the Step 2–3 runs
+- **Reading (q₀.₀₅ and q₀.₉₅ bias at n = 100):** within 2 SE of zero: the trade-off explains it. Otherwise: report the bias as small and unexplained, with the share removed
+
+*C. Resampling rounds 2–3*
+- **Question:** is the resampling step still right when one round is not enough?
+- **Runs:** probit truth, Bruceton from the true median as always, prior R, n = 100. The prior on the median is centred 3, 4, 5, 6 prior sds (0.75, 1.0, 1.25, 1.5 IQR) below the true median; 100 datasets each
+- **Compare:** the first 10 runs (by offset, then dataset) that needed round 2 or 3 and passed, against MCMC, as in Step 3a R2
+- **If no run needs round 2:** record that and close the question. Flagged runs are counted and reported; correct flagging is not a failure
+
+**Checks (all must pass)**
+- A1: R rerun reproduces the committed Step 4 metrics for both truths (to the precision stored)
+- A2, B1: same datasets across the priors compared (data hash)
+- A3, B2: 0 flagged runs; every run counted once as plain / resampled / flagged
+- B3: the IQR is exactly 1 in every draw of the fixed-IQR runs
+- C1: resampled = MCMC, z-tests against Monte Carlo SE, Bonferroni 5% over all tests; MCMC R-hat ≤ 1.01 (only if some run needed round 2 or 3)
+- C2: every run counted once, per offset; no run failing ESS ≥ 400 or k̂ ≤ 0.7 left unflagged
+
+**Dropped (Tal, 2026-12-22):** SBC coverage of the 26 resampled Step 0 runs: too few to measure coverage, and 14 of them already match MCMC (Step 3a R2)
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
@@ -180,4 +207,4 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ## Next action
 See `NEXT.md` in the repo root: it holds the one approved task, if there is one.
-Open items: Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo; the right-skew test needs its prior's centre and spread. Earlier review items: `notes/handoff_2026-12-22.md`.
+Open items: Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
