@@ -132,7 +132,7 @@ All checks must pass before results are read. They confirm the approximations; t
   - Mis-centred ones (P-C-H, P-C-L, P-R-H, P-R-L, P-Dir) under-cover a tail, worst when concentrated, little change with n (shape barely updates)
 - **Added (Tal, 2026-12-21):** posterior of T vs. its prior at n = 100 under R, to explain the Step 2 outward tail bias; reuses the Step 2 runs
 - **Outputs:** table (prior × n × p ∈ {0.05, 0.5, 0.95}); coverage and width per prior vs. n (one panel per tail); posterior-vs-prior T figure (R, n = 100); profile figures in the appendix
-- **Result:** probit-centred priors as expected (coverage ≥ 0.94; q₀.₉₅ width at n = 100 from 0.82 (P-C-P) to 2.21 IQR (P-D-P)). Mis-centred concentrated priors under-cover both tails (P-C-L 0.749 at n = 100)
+- **Result:** probit-centred priors as expected (coverage ≥ 0.94; q₀.₉₅ width at n = 100 from 0.82 (P-C-P) to 2.21 IQR (P-D-P)). Of the mis-centred concentrated priors, P-C-L under-covers both tails (0.749 at n = 100); P-C-H only at q₀.₀₁/q₀.₉₉ (0.77 / 0.78)
 - **Surprise (against Expected):** for mis-centred priors coverage falls with n, not flat: the data pin median and IQR, the shape bias stays. T's posterior under R ≈ its prior, so it does not explain the Step 2 bias
 
 **Step 4 — Full prior set × non-probit truths — done (commit ac5f196)**
@@ -143,8 +143,8 @@ All checks must pass before results are read. They confirm the approximations; t
   - Coverage vs. Step 7 class: one point per prior–truth pair
 - **Appendix:** width and bias heat maps; profile figures
 - **Size and runtime:** 12 × 11 × 4 × 1,000 = 528,000 IS runs, about 2 h on two cores. Run per truth as resumable shards (≈ 9 min each); no change to the grid. Actual: 47 min on 4 workers. Shards (131 MB) not committed; `step4_run.py` regenerates them
-- **Result:** yes, the class predicts coverage. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.93–1.00, worst 0.79. Outside: median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
-- **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior; not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better
+- **Result:** yes, the class predicts coverage. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.92–1.00, worst 0.79. Outside: median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
+- **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior (n = 100); not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
