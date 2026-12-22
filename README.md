@@ -6,10 +6,10 @@ using the sinh-arcsinh (SAS) family with priors on quantile ratios.
 | Folder | What | Status |
 |---|---|---|
 | `prior_study/` | What each prior in the prior set says about the curve's shape, before data | Done, approved by the supervisor |
-| `posterior_study/` | What happens to each prior once data comes in | Step 0 (verification) done; Step 1 next |
+| `posterior_study/` | What happens to each prior once data comes in | Steps 0–4 run (verification, baseline, full prior set × 13 truths); Step 5 not planned in detail yet |
 
 The plans live in the claude.ai Project "thesis" (`Prior_Study_Plan.md` v6,
-`Posterior_Study_Plan.md` v1). Working rules: [`CLAUDE.md`](CLAUDE.md).
+`Posterior_Study_Plan.md` v2, copy in `posterior_study/PLAN.md`). Working rules: [`CLAUDE.md`](CLAUDE.md).
 
 ## Run
 
@@ -17,6 +17,8 @@ The plans live in the claude.ai Project "thesis" (`Prior_Study_Plan.md` v6,
 pip install -e .
 python prior_study/checks.py        # 50 checks, ~1 min
 python posterior_study/checks.py    # Step 0 checks, ~8 min
+python posterior_study/step4_run.py    # Step 4 runs, ~47 min on 4 cores (131 MB, not in git)
+python posterior_study/step4_truths.py # Step 4 tables, figures, checks
 ```
 
 ## Origin

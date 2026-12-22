@@ -32,13 +32,18 @@ from scipy.stats import norm
 
 import config
 import post
-from step1_baseline import (P, P_MAIN, TRUE_CDF, TRUE_Q, N_COLORS, bonf, chk, mean_se, metrics, write_csv)
+from step1_baseline import (P, P_MAIN, TRUE_CDF, TRUE_Q, N_COLORS, bonf, chk as chk1, mean_se, metrics, write_csv)
 
 HERE = Path(__file__).resolve().parent
 STEP = 2
 MODEL = "R"
 SHAPE = config.SHAPE[MODEL]
 DATA_STEP, STREAM_DATA, STREAM_IS = 1, 0, 1      # datasets from Step 1's stream
+
+
+def chk(*a, **k):
+    """Step 1's check row, labelled with this step."""
+    return dict(chk1(*a, **k), step=STEP)
 
 
 def data_hash(d):

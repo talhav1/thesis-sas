@@ -45,6 +45,47 @@ SHAPE = {
     "R": prior_config.R,       # log(T-2) ~ N(-0.886, 0.806^2), atanh S ~ N(0, 0.280^2)
 }
 
+# ---------------------------------------------------------------- Steps 3-4 prior set (11), plan v2 order
+# Prior study Step 5 (prior_config.PRIOR_SET) + P0 + R-wide-S = R with the S sd x 2.5 (Prior Plan 7.2 #6, E7).
+# Kept apart from SHAPE, which Steps 0-3a iterate over.
+PRIORS = {
+    "P0": None,
+    "R": prior_config.R,
+    "R-wide-S": dict(prior_config.R, sS=2.5 * prior_config.R_C),
+    **{k: prior_config.PRIOR_SET[k] for k in
+       ("P-C-P", "P-C-H", "P-C-L", "P-R-H", "P-R-L", "P-D-P", "P-Sym", "P-Dir")},
+}
+
+# ---------------------------------------------------------------- Step 4 truths (12), plan v2
+# Prior study catalog (prior_config.CATALOG, probit excluded) + E7 supplementary curves (Prior Plan 7.2 #11).
+# Each entry: (cdf, ppf) of the curve in its own units; post.standard_truth rescales to median 0, IQR 1.
+def _scipy(dist):
+    return (dist.cdf, dist.ppf)
+
+
+def _sas(T, S):
+    delta, u = core.delta_from_T(T), np.arctanh(S)
+    return (lambda x: core.sas_cdf(x, 0.0, 1.0, delta * u, delta),
+            lambda p: core.sas_quantile(p, 0.0, 1.0, delta * u, delta))
+
+
+from scipy import stats as _st  # noqa: E402
+TRUTHS4 = {
+    "Logistic": _scipy(_st.logistic),
+    "Cloglog": _scipy(_st.gumbel_l),            # F = 1 - exp(-e^x)
+    "Lognormal": _scipy(_st.lognorm(0.5)),
+    "Beta(5,8)": _scipy(_st.beta(5, 8)),
+    "SAS-light": _sas(2.2, 0.0),
+    "SAS-heavy": _sas(3.0, 0.0),
+    "SAS-heavy-skew": _sas(3.0, 0.6),
+    "Gamma(2)": _scipy(_st.gamma(2)),
+    "Weibull(1.5)": _scipy(_st.weibull_min(1.5)),
+    "InvGauss(1)": _scipy(_st.invgauss(1)),
+    "t3": _scipy(_st.t(3)),
+    "Beta(2,5)": _scipy(_st.beta(2, 5)),
+}
+SUPPLEMENTARY4 = ["Gamma(2)", "Weibull(1.5)", "InvGauss(1)", "t3", "Beta(2,5)"]
+
 # ---------------------------------------------------------------- D3 quantiles, D4 grid
 P_LEVELS = np.array([0.01, 0.05, 0.15, 0.30, 0.50, 0.70, 0.85, 0.95, 0.99])
 N_GRID = [20, 40, 60, 100]
@@ -56,6 +97,14 @@ M_ESCALATE = 5                 # M x 5 if a diagnostic fails
 ESS_MIN = 400
 KHAT_MAX = 0.7
 CI = (0.05, 0.95)              # central 90% interval
+
+# ---------------------------------------------------------------- Step 3a resampling step (plan v2, Steps 3-4)
+# Used only after plain IS fails at M x 5. Proposal g = 0.9 N(mean, 2 cov) + 0.1 prior, fitted to the
+# weighted draws in z = (log(T-2), atanh S, m, log IQR); M fresh draws; at most 3 rounds, then flag.
+RS_PRIOR_SHARE = 0.1
+RS_COV_SCALE = 2.0
+RS_MAX_ROUNDS = 3
+RS_RIDGE = 1e-6                # numerical guard only: + 1e-6 x prior variance on the fitted covariance diagonal
 
 
 def provenance() -> str:

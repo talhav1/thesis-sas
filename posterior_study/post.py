@@ -7,10 +7,11 @@ Notation
   data  = (x, k, n): distinct stresses, fires and trials at each.
 
 Contents
-  design        bruceton, summarize
+  design        bruceton, summarize, standard_truth, lattice_cdf
   prior         prior_moments, sample_z, theta_from_z
   likelihood    loglik
   posterior     weighted_quantile, psis_khat, is_posterior (with M x 5 escalation)
+  resampling    log_prior, resample_round, resample (Step 3a: after IS fails at M x 5)
   MCMC          rwm (reference for check C3 only)
 
 Pure functions: no I/O; randomness only through a passed rng.
@@ -38,6 +39,20 @@ def summarize(xs, ys):
     """Distinct stresses with fire counts and trial counts (the likelihood depends on nothing else)."""
     lv, inv = np.unique(np.round(xs, 12), return_inverse=True)
     return lv, np.bincount(inv, weights=ys).astype(int), np.bincount(inv)
+
+
+def standard_truth(cdf, ppf):
+    """A truth rescaled to median 0, IQR 1 (Steps 3-4 convention). Returns F_std(x), q_std(p), median, IQR."""
+    med = float(ppf(0.5))
+    iqr = float(ppf(0.75) - ppf(0.25))
+    return (lambda x: cdf(med + iqr * np.asarray(x)), lambda p: (ppf(np.asarray(p)) - med) / iqr, med, iqr)
+
+
+def lattice_cdf(F, x1, d, kmax=200):
+    """F tabulated on the Bruceton lattice x1 + k d, |k| <= kmax (every stress a Bruceton run can visit)."""
+    k = np.arange(-kmax, kmax + 1)
+    tab = dict(zip(k.tolist(), np.asarray(F(x1 + k * d), float).tolist()))
+    return lambda x: tab[int(round((x - x1) / d))]
 
 
 # ---------------------------------------------------------------- prior
@@ -125,17 +140,79 @@ def psis_khat(logw):
     return float(_gpdfit(exc))
 
 
-def is_once(data, shape, M, rng, p_levels=config.P_LEVELS):
-    z = sample_z(M, rng, shape)
-    th = theta_from_z(z)
-    lw = loglik(th, data)
+def _summaries(z, th, lw, p_levels):
+    """Normalized weights, posterior interval and median of each q_p, ESS and k-hat, from log weights lw."""
     w = np.exp(lw - lw.max())
     w /= w.sum()
     q = quantiles(th, p_levels)                         # (P, M)
     post = weighted_quantile(q, w, [config.CI[0], 0.5, config.CI[1]])
+    return dict(lo=post[:, 0], med=post[:, 1], hi=post[:, 2], ess=float(1 / (w ** 2).sum()),
+                khat=psis_khat(lw), M=len(w), z=z, w=w), q
+
+
+def passes(r):
+    return r["ess"] >= config.ESS_MIN and r["khat"] <= config.KHAT_MAX
+
+
+def is_once(data, shape, M, rng, p_levels=config.P_LEVELS):
+    z = sample_z(M, rng, shape)
+    th = theta_from_z(z)
+    r, q = _summaries(z, th, loglik(th, data), p_levels)
     prior = np.quantile(q, config.CI, axis=1).T        # (P, 2)
-    return dict(lo=post[:, 0], med=post[:, 1], hi=post[:, 2], prior_lo=prior[:, 0], prior_hi=prior[:, 1],
-                ess=float(1 / (w ** 2).sum()), khat=psis_khat(lw), M=M, z=z, w=w)
+    r.update(prior_lo=prior[:, 0], prior_hi=prior[:, 1])
+    return r
+
+
+# ---------------------------------------------------------------- resampling step (Step 3a; Rotem / Kaplan)
+def log_prior(z, shape):
+    """Log prior density of z over the free coordinates (P0: m and log IQR only)."""
+    mean, sd = prior_moments(shape)
+    f = sd > 0
+    r = (z[..., f] - mean[f]) / sd[f]
+    return -0.5 * (r ** 2).sum(-1) - np.log(sd[f]).sum() - 0.5 * f.sum() * np.log(2 * np.pi)
+
+
+def weighted_moments(z, w, free):
+    """Mean and covariance of the weighted draws, free coordinates only."""
+    mean = w @ z[:, free]
+    dz = z[:, free] - mean
+    return mean, (dz.T * w) @ dz
+
+
+def resample_round(data, shape, z_prev, w_prev, M, rng, p_levels=config.P_LEVELS):
+    """One round: fit mean and cov of the weighted draws (z_prev, w_prev); draw M fresh from
+    g = 0.9 N(mean, 2 cov) + 0.1 prior; weights prop. to prior x L / g (g = the full mixture density,
+    so the fixed split 0.9 M / 0.1 M between components is valid)."""
+    pm, sd = prior_moments(shape)
+    f = sd > 0
+    k = int(f.sum())
+    mu_g, cov = weighted_moments(z_prev, w_prev, f)
+    cov_g = config.RS_COV_SCALE * cov + config.RS_RIDGE * np.diag(sd[f] ** 2)
+    Lc = np.linalg.cholesky(cov_g)
+    n_prior = int(round(config.RS_PRIOR_SHARE * M))
+    z = np.tile(pm, (M, 1))
+    z[:n_prior] = sample_z(n_prior, rng, shape)
+    z[n_prior:, f] = mu_g + rng.standard_normal((M - n_prior, k)) @ Lc.T
+    lp = log_prior(z, shape)
+    sol = np.linalg.solve(Lc, (z[:, f] - mu_g).T)
+    lq = -0.5 * (sol ** 2).sum(0) - np.log(np.diag(Lc)).sum() - 0.5 * k * np.log(2 * np.pi)
+    lg = np.logaddexp(np.log(1 - config.RS_PRIOR_SHARE) + lq, np.log(config.RS_PRIOR_SHARE) + lp)
+    th = theta_from_z(z)
+    r, _ = _summaries(z, th, loglik(th, data) + lp - lg, p_levels)
+    return r
+
+
+def resample(data, shape, r_start, rng, M=config.M_DRAWS):
+    """Rounds of resample_round, each fitted to the previous round's weighted draws, until ESS >= 400 and
+    k-hat <= 0.7, at most 3 rounds. The prior interval is carried over from r_start (plain IS from the prior)."""
+    z, w = r_start["z"], r_start["w"]
+    for k in range(1, config.RS_MAX_ROUNDS + 1):
+        r = resample_round(data, shape, z, w, M, rng)
+        z, w = r["z"], r["w"]
+        if passes(r):
+            break
+    r.update(prior_lo=r_start["prior_lo"], prior_hi=r_start["prior_hi"], rounds=k, rs_ok=passes(r))
+    return r
 
 
 def truth_percentile(r, q_true, p_levels=config.P_LEVELS):
@@ -145,16 +222,29 @@ def truth_percentile(r, q_true, p_levels=config.P_LEVELS):
     return ((q < np.asarray(q_true)[:, None]) * r["w"]).sum(-1)
 
 
-def is_posterior(data, shape, rng, M=config.M_DRAWS):
-    """IS from the prior with the plan's rule: if ESS < 400 or k-hat > 0.7, redo with M x 5 fresh draws;
-    if still failing, flag (Rotem's resampling step is not implemented yet)."""
+def is_posterior(data, shape, rng, M=config.M_DRAWS, resample_step=False):
+    """IS from the prior with the plan's rule: if ESS < 400 or k-hat > 0.7, redo with M x 5 fresh draws.
+    If still failing: with resample_step=True (Steps 3+), run the resampling step (up to 3 rounds of M draws);
+    otherwise stop (Steps 0-2 behaviour). flagged = still failing at the end.
+    status = 'plain' (passed at M or M x 5) | 'resampled' (passed after resampling) | 'flagged'.
+    The plain part uses the rng exactly as before, so Steps 0-2 reproduce unchanged."""
     r = is_once(data, shape, M, rng)
-    r.update(first_ess=r["ess"], first_khat=r["khat"], escalated=False, flagged=False)
-    if r["ess"] < config.ESS_MIN or r["khat"] > config.KHAT_MAX:
+    r.update(first_ess=r["ess"], first_khat=r["khat"], escalated=False, flagged=False, rounds=0,
+             status="plain")
+    if not passes(r):
         first = (r["ess"], r["khat"])
         r = is_once(data, shape, M * config.M_ESCALATE, rng)
-        r.update(first_ess=first[0], first_khat=first[1], escalated=True,
-                 flagged=bool(r["ess"] < config.ESS_MIN or r["khat"] > config.KHAT_MAX))
+        r.update(first_ess=first[0], first_khat=first[1], escalated=True, rounds=0)
+        r["esc_ess"], r["esc_khat"] = r["ess"], r["khat"]
+        if passes(r):
+            r.update(flagged=False, status="plain")
+        elif not resample_step:
+            r.update(flagged=True, status="flagged")
+        else:
+            esc = r
+            r = resample(data, shape, esc, rng, M)
+            r.update(first_ess=first[0], first_khat=first[1], escalated=True, esc_ess=esc["ess"],
+                     esc_khat=esc["khat"], flagged=not r["rs_ok"], status="resampled" if r["rs_ok"] else "flagged")
     return r
 
 

@@ -1,6 +1,7 @@
 # Posterior Study — Plan (v2, 2026-12-21; v1 2026-12-20)
 
 *Copy of the claude.ai Project doc `claude/Posterior_Study_Plan.md`, made 2026-12-21 so Claude Code can read it. The Project doc is the master; if they differ, ask Tal.*
+*Status update 2026-12-22 (Claude Code, for Tal to copy to the master): Steps 3a, 3, 4 marked done with commits and results; Step 2 surprise, Step 4 runtime and Next action updated. Summary: `notes/handoff_2026-12-22.md`.*
 
 **Changes from v1 (approved by Tal 2026-12-21):** Steps 3–4 detailed (prior set × probit and non-probit truths); new Step 3a (resampling step, built and checked before Step 3); posterior-of-T check added to Step 3.
 
@@ -101,9 +102,9 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Question:** when probit is true, what does estimating the shape (T, S) cost?
 - **Change from Step 1:** model SAS, shape prior R (log(T − 2) ~ N(−0.886, 0.806²), atanh S ~ N(0, 0.280²)); everything else the same
 - **Outputs:** same table and figure, Step 1 overlaid
-- **Surprise:** tail medians pushed outward, growing with n (q₀.₉₅ +0.023 ± 0.006 at n = 100). Explained by the posterior-of-T check in Step 3
+- **Surprise:** tail medians pushed outward, growing with n (q₀.₉₅ +0.023 ± 0.006 at n = 100). The Step 3 posterior-of-T check ruled out T moving outward (posterior ≈ prior); the mechanism is still open
 
-### Steps 3–4 — v2, approved by Tal 2026-12-21
+### Steps 3–4 — v2, approved by Tal 2026-12-21 — done (Step 3a d0a6f6e, Step 3 3a099f3, Step 4 ac5f196)
 
 **Common to Steps 3–4**
 - **Prior set (11):** P0, R, R-wide-S, P-C-P, P-C-H, P-C-L, P-R-H, P-R-L, P-D-P, P-Sym, P-Dir (Prior Plan §4 Step 5, §7.2 #6)
@@ -112,7 +113,7 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Same datasets for every prior:** dataset stream depends on (truth, n, rep) only, so prior comparisons are paired
 - **Grid, metrics, quantiles:** as D3–D5
 
-**Step 3a — resampling step (Rotem / Kaplan), built and checked before Step 3**
+**Step 3a — resampling step (Rotem / Kaplan), built and checked before Step 3 — done (commit d0a6f6e)**
 - **Why:** concentrated or mis-centred priors may leave too few prior draws where the likelihood is (Step 0 C6: up to 3% failures when the truth sits in the prior's tails)
 - **When:** only after IS fails at M × 5 (ESS < 400 or k̂ > 0.7)
 - **Method:** fit mean and covariance of the weighted draws in z = (log(T−2), atanh S, m, log IQR). Draw M fresh from the proposal g = 0.9 · N(mean, 2 · cov) + 0.1 · prior. Weights ∝ prior · L / g. Repeat at most 3 times; flag the run if it still fails
@@ -121,8 +122,9 @@ All checks must pass before results are read. They confirm the approximations; t
   - R1: on runs where plain IS passes, resampled = plain IS (no bias, same rule as C3)
   - R2: on failed runs from the worst cell, resampled = MCMC (same rule as C3)
   - R3: every run counted as plain / resampled / flagged, per cell
+- **Result:** R1–R3 pass (7/7 rules). Resampled = plain IS and = MCMC; all 26 Step 0 failures fixed in 1 round, 0 flagged. Rounds 2–3 never needed
 
-**Step 3 — Full prior set × probit truth**
+**Step 3 — Full prior set × probit truth — done (commit 3a099f3)**
 - **Question:** with the simplest truth, how do the 11 priors compare in coverage and width, per tail?
 - **Reused:** P0 = Step 1, R = Step 2 (same datasets)
 - **Expected:**
@@ -130,15 +132,19 @@ All checks must pass before results are read. They confirm the approximations; t
   - Mis-centred ones (P-C-H, P-C-L, P-R-H, P-R-L, P-Dir) under-cover a tail, worst when concentrated, little change with n (shape barely updates)
 - **Added (Tal, 2026-12-21):** posterior of T vs. its prior at n = 100 under R, to explain the Step 2 outward tail bias; reuses the Step 2 runs
 - **Outputs:** table (prior × n × p ∈ {0.05, 0.5, 0.95}); coverage and width per prior vs. n (one panel per tail); posterior-vs-prior T figure (R, n = 100); profile figures in the appendix
+- **Result:** probit-centred priors as expected (coverage ≥ 0.94; q₀.₉₅ width at n = 100 from 0.82 (P-C-P) to 2.21 IQR (P-D-P)). Of the mis-centred concentrated priors, P-C-L under-covers both tails (0.749 at n = 100); P-C-H only at q₀.₀₁/q₀.₉₉ (0.77 / 0.78)
+- **Surprise (against Expected):** for mis-centred priors coverage falls with n, not flat: the data pin median and IQR, the shape bias stays. T's posterior under R ≈ its prior, so it does not explain the Step 2 bias
 
-**Step 4 — Full prior set × non-probit truths**
+**Step 4 — Full prior set × non-probit truths — done (commit ac5f196)**
 - **Question:** does the prior study's Step 7 class (truth in the prior's central 50% / central 90% / outside) predict posterior coverage per tail?
 - **Truths (12):** logistic, cloglog, lognormal, Beta(5,8), SAS-light, SAS-heavy, SAS-heavy-skew + E7 supplementary Gamma(2), Weibull(1.5), InvGauss(1), t₃, Beta(2,5)
 - **Main outputs:**
   - Coverage heat maps: prior (rows) × truth (columns), one per tail (q₀.₀₅, q₀.₉₅), at n = 20 and n = 100. Step 7 class written in each cell
   - Coverage vs. Step 7 class: one point per prior–truth pair
 - **Appendix:** width and bias heat maps; profile figures
-- **Size and runtime:** 12 × 11 × 4 × 1,000 = 528,000 IS runs, about 2 h on two cores. Run per truth as resumable shards (≈ 9 min each); no change to the grid
+- **Size and runtime:** 12 × 11 × 4 × 1,000 = 528,000 IS runs, about 2 h on two cores. Run per truth as resumable shards (≈ 9 min each); no change to the grid. Actual: 47 min on 4 workers. Shards (131 MB) not committed; `step4_run.py` regenerates them
+- **Result:** yes, the class predicts coverage. Central 50%: all pairs ≥ 0.93. Central 90%: median 0.92–1.00, worst 0.79. Outside: median 0.62 / 0.74 (q₀.₀₅ / q₀.₉₅) at n = 100, and worse as n grows. Best trade-off: R-wide-S (median 0.95, width 1.31 IQR)
+- **Surprise:** skewed truths (InvGauss, SAS-heavy-skew) leave q₀.₉₅ biased −0.5 to −1.4 IQR under every prior (n = 100); not a SAS-family gap. Outside pairs often cover well in the tail whose own percentile is inside the prior's 90%: a per-tail class may predict better
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
@@ -158,5 +164,5 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ---
 
-## Next action (2026-12-21)
-Build Step 3a (resampling step) and run checks R1–R3. Stop for Tal's review. Do not start Step 3.
+## Next action (2026-12-22)
+Steps 0–4 done. Step 5 needs detailing in the master plan (question, outputs, checks) and the Dror and AWE data in the repo before it can be built. Tal will do this later. Open items for review: `notes/handoff_2026-12-22.md`.
