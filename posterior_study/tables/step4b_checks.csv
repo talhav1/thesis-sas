@@ -1,0 +1,4 @@
+step,check,metric,value,threshold,passed,note,commit
+4b,B1 worse tail = Step 7 class,pairs that agree,120,= 120,PASS,,01f7032-dirty code:7759d16cdcb4
+4b,B2 pair class = committed summary,"max |difference|, medians and shares",1.1e-16,< 1e-6,PASS,,01f7032-dirty code:7759d16cdcb4
+4b,B3 complete,"tail x n groups without 120 cells, or missing values",0,= 0,PASS,,01f7032-dirty code:7759d16cdcb4
