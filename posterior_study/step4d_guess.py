@@ -236,7 +236,7 @@ def figure(full, limit, commit):
          L([], [], color="#4a4a4a", marker="o", mfc="white", ls="", label="other tail class"),
          L([], [], color="#6b6b6b", lw=1, ls="--", label="0.90"),
          L([], [], color="#6b6b6b", lw=1, ls=":", label=f"1-sd limit {limit:.3f}")]
-    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.01, 0.98), ncol=5, frameon=False, fontsize=9)
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.01, 0.972), ncol=5, frameon=False, fontsize=9)
     finish(fig, "Step 4d — coverage when the first guess of the median or the IQR is wrong; bars ±2 MC SE; 0 = committed runs",
            HERE / "figs" / "step4d_guess.png", commit, plt, top=0.94)
 
