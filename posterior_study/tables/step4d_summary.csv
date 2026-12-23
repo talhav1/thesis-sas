@@ -1,0 +1,49 @@
+sd_off,kind,group,n,cells,median_coverage,min_coverage,min_coverage_se,worst_cell,below_limit,median_baseline,min_baseline,limit,commit
+1,median,central 50% tails,20,20,0.993,0.983,0.00408791,Probit R p=0.05 median-0.25,0,0.9965,0.986,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 50% tails,40,20,0.989,0.979,0.0045342,Probit R p=0.05 median-0.25,0,0.991,0.981,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 50% tails,60,20,0.9825,0.974,0.0050323,Probit R p=0.05 median-0.25,0,0.984,0.98,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 50% tails,100,20,0.9795,0.965,0.00581163,Probit R-wide-S p=0.95 median-0.25,0,0.973,0.958,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 90% / outside tails,20,12,0.9635,0.546,0.0157443,Gamma(2) R p=0.05 median-0.25,3,0.8925,0.798,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 90% / outside tails,40,12,0.928,0.595,0.0155234,Gamma(2) R p=0.05 median-0.25,2,0.8965,0.759,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 90% / outside tails,60,12,0.898,0.63,0.0152676,Gamma(2) R p=0.05 median-0.25,4,0.83,0.735,0.86755,dd029eb code:d2ac14bd141b
+1,median,central 90% / outside tails,100,12,0.872,0.574,0.0156373,Gamma(2) R p=0.05 median+0.25,6,0.8295,0.705,0.86755,dd029eb code:d2ac14bd141b
+1,median,p = 0.5,20,16,0.9135,0.81,0.0124056,Gamma(2) R p=0.5 median+0.25,3,0.988,0.982,0.86755,dd029eb code:d2ac14bd141b
+1,median,p = 0.5,40,16,0.913,0.815,0.012279,Gamma(2) R p=0.5 median+0.25,4,0.964,0.954,0.86755,dd029eb code:d2ac14bd141b
+1,median,p = 0.5,60,16,0.9175,0.783,0.013035,Gamma(2) R p=0.5 median+0.25,4,0.946,0.919,0.86755,dd029eb code:d2ac14bd141b
+1,median,p = 0.5,100,16,0.924,0.75,0.0136931,Gamma(2) R p=0.5 median+0.25,3,0.9415,0.865,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 50% tails,20,20,0.991,0.962,0.00604616,Probit R p=0.05 iqr+0.25,0,0.9965,0.986,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 50% tails,40,20,0.9735,0.932,0.0079609,"Beta(2,5) R p=0.95 iqr-0.25",0,0.991,0.981,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 50% tails,60,20,0.965,0.943,0.00733151,Probit R p=0.95 iqr+0.25,0,0.984,0.98,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 50% tails,100,20,0.962,0.93,0.00806846,Probit R p=0.05 iqr+0.25,0,0.973,0.958,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 90% / outside tails,20,12,0.947,0.402,0.0155047,Gamma(2) R p=0.05 iqr+0.25,4,0.8925,0.798,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 90% / outside tails,40,12,0.9145,0.589,0.0155589,Gamma(2) R p=0.95 iqr-0.25,5,0.8965,0.759,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 90% / outside tails,60,12,0.916,0.619,0.0153571,Gamma(2) R p=0.95 iqr-0.25,5,0.83,0.735,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,central 90% / outside tails,100,12,0.9145,0.667,0.0149034,Gamma(2) R p=0.95 iqr-0.25,5,0.8295,0.705,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,p = 0.5,20,16,0.9735,0.933,0.00790639,Gamma(2) R p=0.5 iqr-0.25,0,0.988,0.982,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,p = 0.5,40,16,0.966,0.899,0.00952885,"Beta(2,5) R p=0.5 iqr-0.25",0,0.964,0.954,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,p = 0.5,60,16,0.9435,0.895,0.00969407,Gamma(2) R p=0.5 iqr-0.25,0,0.946,0.919,0.86755,dd029eb code:d2ac14bd141b
+1,iqr,p = 0.5,100,16,0.9325,0.872,0.0105648,Gamma(2) R p=0.5 iqr-0.25,0,0.9415,0.865,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 50% tails,20,20,0.9925,0.922,0.00848033,Probit R p=0.05 median-0.5,0,0.9965,0.986,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 50% tails,40,20,0.9905,0.939,0.00756829,Probit R p=0.05 median-0.5,0,0.991,0.981,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 50% tails,60,20,0.986,0.951,0.00682635,Probit R p=0.95 median+0.5,0,0.984,0.98,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 50% tails,100,20,0.9795,0.956,0.00648568,Probit R p=0.05 median-0.5,0,0.973,0.958,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 90% / outside tails,20,12,0.974,0.241,0.0135248,Gamma(2) R p=0.05 median-0.5,3,0.8925,0.798,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 90% / outside tails,40,12,0.9645,0.344,0.0150221,Gamma(2) R p=0.05 median-0.5,4,0.8965,0.759,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 90% / outside tails,60,12,0.9445,0.39,0.015424,Gamma(2) R p=0.05 median-0.5,4,0.83,0.735,0.86755,dd029eb code:d2ac14bd141b
+2,median,central 90% / outside tails,100,12,0.9045,0.384,0.01538,Gamma(2) R p=0.05 median-0.5,4,0.8295,0.705,0.86755,dd029eb code:d2ac14bd141b
+2,median,p = 0.5,20,16,0.628,0.511,0.0158076,Gamma(2) R p=0.5 median+0.5,16,0.988,0.982,0.86755,dd029eb code:d2ac14bd141b
+2,median,p = 0.5,40,16,0.7235,0.571,0.0156512,Gamma(2) R p=0.5 median+0.5,14,0.964,0.954,0.86755,dd029eb code:d2ac14bd141b
+2,median,p = 0.5,60,16,0.774,0.575,0.0156325,Gamma(2) R p=0.5 median+0.5,13,0.946,0.919,0.86755,dd029eb code:d2ac14bd141b
+2,median,p = 0.5,100,16,0.818,0.592,0.0155414,Gamma(2) R p=0.5 median+0.5,12,0.9415,0.865,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 50% tails,20,20,0.821,0.667,0.0149034,"Beta(2,5) R p=0.95 iqr-0.5",11,0.9965,0.986,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 50% tails,40,20,0.8775,0.763,0.0134473,"Beta(2,5) R p=0.95 iqr-0.5",6,0.991,0.981,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 50% tails,60,20,0.8815,0.789,0.0129027,"Beta(2,5) R p=0.95 iqr-0.5",7,0.984,0.98,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 50% tails,100,20,0.895,0.831,0.0118507,"Beta(2,5) R p=0.95 iqr-0.5",5,0.973,0.958,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 90% / outside tails,20,12,0.985,0.012,0.00344325,Gamma(2) R p=0.05 iqr+0.5,5,0.8925,0.798,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 90% / outside tails,40,12,0.9855,0.026,0.0050323,Gamma(2) R p=0.05 iqr+0.5,5,0.8965,0.759,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 90% / outside tails,60,12,0.974,0.043,0.0064149,Gamma(2) R p=0.05 iqr+0.5,4,0.83,0.735,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,central 90% / outside tails,100,12,0.946,0.102,0.00957058,Gamma(2) R p=0.05 iqr+0.5,4,0.8295,0.705,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,p = 0.5,20,16,0.9445,0.849,0.0113225,Logistic R p=0.5 iqr-0.5,3,0.988,0.982,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,p = 0.5,40,16,0.945,0.849,0.0113225,"Beta(2,5) R p=0.5 iqr-0.5",3,0.964,0.954,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,p = 0.5,60,16,0.939,0.862,0.0109067,Gamma(2) R p=0.5 iqr-0.5,2,0.946,0.919,0.86755,dd029eb code:d2ac14bd141b
+2,iqr,p = 0.5,100,16,0.9265,0.857,0.0110703,Gamma(2) R p=0.5 iqr-0.5,1,0.9415,0.865,0.86755,dd029eb code:d2ac14bd141b
