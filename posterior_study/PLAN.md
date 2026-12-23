@@ -1,7 +1,7 @@
 # Posterior Study — Plan (v2, 2026-12-21; v1 2026-12-20)
 
 *Copy of the claude.ai Project doc `claude/Posterior_Study_Plan.md`, made 2026-12-21 so Claude Code can read it. The Project doc is the master; if they differ, ask Tal.*
-*Brought up to date 2026-12-23, at the Step 4d merge.*
+*Brought up to date 2026-12-23, at the Step 4e merge.*
 
 **Changes from v1 (approved by Tal 2026-12-21):** Steps 3–4 detailed (prior set × probit and non-probit truths); new Step 3a (resampling step, built and checked before Step 3); posterior-of-T check added to Step 3.
 
@@ -93,7 +93,7 @@ Per cell (truth × prior × n × p), over the 1,000 datasets. Units: the truth's
 | 4b | Same results, each tail judged by its own position in the prior | Done |
 | 4c | Open tests: right skew, Step 2 bias, resampling rounds 2–3 | Done |
 | 4d | First guess of the median or IQR is wrong | Done |
-| 4e | Probit vs. flexible model, side by side (no new simulation) | Approved, not run yet |
+| 4e | Probit vs. flexible model, side by side (no new simulation) | Done |
 | 5 | Truths fitted to real data | Outline only |
 | 6 | Real-data case study | Outline only |
 
@@ -237,13 +237,19 @@ All checks must pass before results are read. They confirm the approximations; t
   - *Median (q₀.₅):* hurt by a wrong median guess. 1 sd: worst 0.750, 15 of 64 cells under-cover; 2 sd: typically 0.75, worst 0.511, 57 of 64. A wrong IQR guess matters less (worst 0.849)
 - **Limits:** one guess wrong at a time; prior and design move together, so their effects are not separated. The central 50% tail cells come only from probit, logistic and the upper tail of Beta(2,5), so the rule is not tested here for strongly skewed truths
 
-**Step 4e — probit vs. flexible model, side by side — approved by Tal 2026-12-23, not run yet (full spec: `NEXT.md`)**
+**Step 4e — probit vs. flexible model, side by side — done, results approved 2026-12-23 (PR #5)**
 - **Question:** when the truth is not probit, how much more reliable are the tail intervals under the flexible model than under the probit assumption, and at what width?
 - **Compare:** P0 vs. R and R-wide-S, on the 12 Step 4 truths, per tail (q₀.₀₅, q₀.₉₅), all 4 n. Right-skewed truths (InvGauss, SAS-heavy-skew) first: there q₀.₉₅ is too low under every prior, so check whether the flexible model still does better than probit
 - **Metrics:** coverage, width, bias
 - **Input:** committed Step 4 results (P0 is one of the 11 priors, on the same datasets); no new simulation
 - **Reference:** the cost when probit is true (Steps 1–2)
-- **Already known (Step 4 note, all 12 truths and both tails together, n = 100):** median coverage P0 0.67, R 0.90, R-wide-S 0.95; tail cells not under-covering 29% / 54% / 83%; mean width 0.73 / 1.11 / 1.31 IQR. Missing: the same per truth and per tail
+- **Already known (Step 4 note, all 12 truths and both tails together, n = 100):** median coverage P0 0.67, R 0.90, R-wide-S 0.95; tail cells not under-covering 29% / 54% / 83%; mean width 0.73 / 1.11 / 1.31 IQR
+- **Result (approved by Tal 2026-12-23; PR #5, note `notes/step4e_note.md`; E1–E3 pass):**
+  - *Gain:* the flexible model is never clearly worse than probit in any truth, tail or n. Tail cells not under-covering at n = 100: P0 7, R 13, R-wide-S 20 of 24
+  - *Price:* width vs. P0 when probit is true: 1.5 (R), 1.8 (R-wide-S). In 7 of the 24 cells P0 already holds; there flexibility only adds width (1.5–2.0 times)
+  - *Right-skewed truths, q₀.₉₅, n = 100:* better than probit, still under-covering. P0 / R / R-wide-S: InvGauss 0.01 / 0.21 / 0.67, SAS-heavy-skew 0.05 / 0.49 / 0.81
+  - *With n:* the gain grows because probit gets worse. Median coverage n = 20 → 100: P0 0.91 → 0.67, R 0.99 → 0.90, R-wide-S 0.99 → 0.95
+- **Limits:** the counts depend on the 12 truths chosen; the first guess is centred on the truth (see Step 4d); no paired SEs, because the per-run shards are not committed
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
@@ -265,4 +271,4 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ## Next action
 See `NEXT.md` in the repo root: it holds the one approved task, if there is one.
-Open items: Step 4e, probit vs. flexible model side by side (approved); Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
+Open items: Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
