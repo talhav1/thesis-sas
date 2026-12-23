@@ -1,7 +1,7 @@
 # Posterior Study — Plan (v2, 2026-12-21; v1 2026-12-20)
 
 *Copy of the claude.ai Project doc `claude/Posterior_Study_Plan.md`, made 2026-12-21 so Claude Code can read it. The Project doc is the master; if they differ, ask Tal.*
-*Status update 2026-12-22 (Claude Code, for Tal to copy to the master): Steps 3a, 3, 4 marked done with commits and results; Step 4b done and approved; Step 2 surprise, Step 4 runtime and Next action updated. Summary: `notes/handoff_2026-12-22.md`.*
+*Brought up to date 2026-12-23, at the Step 4d merge.*
 
 **Changes from v1 (approved by Tal 2026-12-21):** Steps 3–4 detailed (prior set × probit and non-probit truths); new Step 3a (resampling step, built and checked before Step 3); posterior-of-T check added to Step 3.
 
@@ -80,6 +80,23 @@ Per cell (truth × prior × n × p), over the 1,000 datasets. Units: the truth's
 
 ## 4. Steps
 
+**Overview, in order**
+
+| Step | What changes | Status |
+|---|---|---|
+| 0 | Verification of the code and the posterior computation | Done |
+| 1 | Baseline: probit model × probit truth | Done |
+| 2 | Model becomes flexible (SAS + prior R), truth still probit | Done |
+| 3a | Resampling step, the backup when importance sampling fails | Done |
+| 3 | All 11 priors, truth still probit | Done |
+| 4 | All 11 priors, 12 non-probit truths | Done |
+| 4b | Same results, each tail judged by its own position in the prior | Done |
+| 4c | Open tests: right skew, Step 2 bias, resampling rounds 2–3 | Done |
+| 4d | First guess of the median or IQR is wrong | Done |
+| — | Probit vs. flexible model, side by side (no new simulation) | Next |
+| 5 | Truths fitted to real data | Outline only |
+| 6 | Real-data case study | Outline only |
+
 ### Step 0 — Verification (`checks.py`, no figures)
 All checks must pass before results are read. They confirm the approximations; they are not results.
 
@@ -102,7 +119,7 @@ All checks must pass before results are read. They confirm the approximations; t
 - **Question:** when probit is true, what does estimating the shape (T, S) cost?
 - **Change from Step 1:** model SAS, shape prior R (log(T − 2) ~ N(−0.886, 0.806²), atanh S ~ N(0, 0.280²)); everything else the same
 - **Outputs:** same table and figure, Step 1 overlaid
-- **Surprise:** tail medians pushed outward, growing with n (q₀.₉₅ +0.023 ± 0.006 at n = 100). The Step 3 posterior-of-T check ruled out T moving outward (posterior ≈ prior); the mechanism is still open
+- **Surprise:** tail medians pushed outward, growing with n (q₀.₉₅ +0.023 ± 0.006 at n = 100). The Step 3 posterior-of-T check ruled out T moving outward (posterior ≈ prior), so that is not the cause. Explained at n = 100 by the T–IQR trade-off (Step 4c B); a small bias at n = 20 remains unexplained
 
 ### Steps 3–4 — v2, approved by Tal 2026-12-21 — done (Step 3a d0a6f6e, Step 3 3a099f3, Step 4 ac5f196)
 
@@ -187,11 +204,46 @@ All checks must pass before results are read. They confirm the approximations; t
 - C2: every run counted once, per offset; no run failing ESS ≥ 400 or k̂ ≤ 0.7 left unflagged
 
 - **Result (approved by Tal 2026-12-22; PR #3, note `notes/step4c_note.md`; all checks pass):**
-  - *A:* centring is a large part of the cause, not all of it. q₀.₉₅ bias removed vs. R at n = 100: InvGauss 31% (X-Skew) / 67% (X-Skew-H); SAS-heavy-skew 53% / 75.1% ± 2.0% (on the 75% line, and the bias turns positive, +0.19 IQR). Both skew and tail weight matter. Coverage under X-Skew-H ≥ 0.99, at 2.5–3 times R's width. What is left for InvGauss grows with n (−0.25 → −0.38 IQR); next suspect, not tested: how little the Bruceton data say about the tail
+  - *A:* centring is a large part of the cause, not all of it. q₀.₉₅ bias removed vs. R at n = 100: InvGauss 31% (X-Skew) / 67% (X-Skew-H); SAS-heavy-skew 53% / 75.1% ± 2.0% (on the 75% line, and the bias turns positive, +0.19 IQR). Both skew and tail weight matter. Coverage under X-Skew-H ≥ 0.99, at 2.5–3 times R's width. What is left for InvGauss grows with n (−0.25 → −0.38 IQR); next suspect, not tested: how little the Bruceton data say about the tail. The older E9 pilot points the same way: with some trials in the tail, the bias on a right-skewed truth fell by roughly half (pilot, n = 30; study report §9)
   - *B:* at n = 100 the T–IQR trade-off explains the bias under R (q₀.₉₅ +0.023 → +0.001 ± 0.004); under P-Sym about a third remains (+0.055 → +0.018 ± 0.007). At n = 20 a small bias remains under R too (+0.017 ± 0.0045), source unknown
   - *C:* rounds 2–3 are right (max |z| 3.49, limit 3.91). The first version failed C1 (4.78): runs that stopped after round 1 could be about 1.3% too narrow. Fix: one more round after the first pass (Step 3a). Step 4 rerun in full with it: coverage changes by at most 0.001, class summaries unchanged. Limitation: round 3 barely tested, 6-sd offsets not compared with MCMC
 
 **Dropped (Tal, 2026-12-22):** SBC coverage of the 26 resampled Step 0 runs: too few to measure coverage, and 14 of them already match MCMC (Step 3a R2)
+
+**Step 4d — wrong first guess — done, results approved 2026-12-23 (PR #4)**
+- **Question:** does the rule "central 50% = trust" survive when the first guess of the median or the IQR is wrong? In Steps 1–4c the location–scale prior and the design were centred on the truth
+- **Change from Step 4:** one guess at a time is wrong. The prior and the design use the same wrong guess, as in a real experiment
+  - Median guess off by ±0.25 (1 prior sd) or ±0.5 IQR (2 sd): moves the prior centre and the Bruceton start
+  - IQR guess × exp(±0.25) = 0.78 / 1.28 (1 sd) or × exp(±0.5) = 0.61 / 1.65 (2 sd): moves the prior centre and the step (0.74 × guessed IQR)
+- **Priors:** R, R-wide-S. **Truths:** probit, logistic, Beta(2,5), Gamma(2). **Grid:** 4 n × 1,000
+- **Size:** 8 shifts × 4 truths × 2 priors × 4 n × 1,000 = 256,000 runs, plus 8,000 for D1; about 25 min on 4 workers
+- **Baseline:** committed centred results (Steps 2–4). Units stay the true IQR. The class does not change: it depends on the shape prior only
+- **Expected (rough normal approximation):** 1 sd off: coverage near 0.90, against 0.93–0.98 when centred. 2 sd off: roughly 0.5–0.8, worst at small n
+- **Reading, 1 sd:** the rule fails if any central 50% tail cell (q₀.₀₅, q₀.₉₅) has coverage below 0.868 = 0.90 − 3.42 SE (one-sided Bonferroni 5% over 160 cells). **2 sd:** descriptive, shows where trust breaks. Median coverage reported for both
+- **Checks:**
+  - D1: zero shift with the original random streams reproduces the committed metrics at n = 100 (4 truths × 2 priors × 1,000), to the precision stored
+  - D2: both priors see the same datasets (data hash)
+  - D3: every run counted once as plain / resampled / flagged; 0 flagged
+  - D4: probit and logistic: low median guess at p mirrors high median guess at 1 − p; under a wrong IQR guess p mirrors 1 − p. z-tests on per-dataset differences, Bonferroni 5%
+- **Outputs:** table, figure (coverage vs. shift, per tail and the median), checks table, note < 10 lines
+- **Added to the Step 4 and 4b notes, no new runs (n = 100, P0 left out; under-covering = below 0.881):**
+  - Median: 40 of 120 pairs under-cover at q₀.₅, all in the outside class (pair class)
+  - Tails: 62 of 120 under-cover at q₀.₀₅ and 50 of 120 at q₀.₉₅; estimates mostly too low (56 of 62, 42 of 50)
+  - Per-tail class applied further out (R₀₅ class to q₀.₀₁, R₉₅ class to q₀.₉₉): 3 of 78 central 50% cells under-cover, worst 0.82
+- **Result (approved by Tal 2026-12-23; note `notes/step4d_note.md`; D1–D4 pass, 0 flagged):**
+  - *1 sd off:* the rule survives. None of the 160 cells is below 0.868; worst 0.965 (median wrong), 0.930 (IQR wrong)
+  - *2 sd off, median wrong:* the tails still hold (worst 0.922)
+  - *2 sd off, IQR wrong:* the rule breaks. 41 of 80 tail cells under-cover, worst 0.667; median over cells 0.82 at n = 20, 0.90 at n = 100. R-wide-S helps only partly (worst 0.724)
+  - *Median (q₀.₅):* hurt by a wrong median guess. 1 sd: worst 0.750, 15 of 64 cells under-cover; 2 sd: typically 0.75, worst 0.511, 57 of 64. A wrong IQR guess matters less (worst 0.849)
+- **Limits:** one guess wrong at a time; prior and design move together, so their effects are not separated. The central 50% tail cells come only from probit, logistic and the upper tail of Beta(2,5), so the rule is not tested here for strongly skewed truths
+
+**Probit vs. flexible model, side by side — to do next (added by Tal 2026-12-23; details to confirm before running)**
+- **Question:** when the truth is not probit, how much more reliable are the tail intervals under the flexible model than under the probit assumption, and at what width?
+- **Compare:** P0 vs. R and R-wide-S, on the 12 Step 4 truths, per tail (q₀.₀₅, q₀.₉₅), all 4 n. Right-skewed truths (InvGauss, SAS-heavy-skew) first: there q₀.₉₅ is too low under every prior, so check whether the flexible model still does better than probit
+- **Metrics:** coverage, width, bias
+- **Input:** committed Step 4 results (P0 is one of the 11 priors, on the same datasets); no new simulation
+- **Reference:** the cost when probit is true (Steps 1–2)
+- **Already known (Step 4 note, all 12 truths and both tails together, n = 100):** median coverage P0 0.67, R 0.90, R-wide-S 0.95; tail cells not under-covering 29% / 54% / 83%; mean width 0.73 / 1.11 / 1.31 IQR. Missing: the same per truth and per tail
 
 ### Later steps (outline only)
 5. Truths fitted to real data (Dror 20 tests, AWE 79 tests; check R package `oneshot`)
@@ -213,4 +265,4 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ## Next action
 See `NEXT.md` in the repo root: it holds the one approved task, if there is one.
-Open items: Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
+Open items: probit vs. flexible model side by side (details to confirm with Tal); Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
