@@ -7,3 +7,4 @@
 - **Cost, upper tail only:** missed failures 12% → 11% at q₀.₀₅ but 2% → 13% at q₀.₉₅. All are central 90% cells; worst 0.52 (P-Sym × InvGauss, R₉₅ percentile 0.89). Of the 10 at q₀.₉₅, 9 are InvGauss, SAS-heavy-skew, Lognormal or Gamma(2) (all right-skewed) at percentile 0.78–0.95: the prior allows the long tail but its centre pulls the estimate in.
 - **At n = 20 it separates less well:** q₀.₉₅ false alarms are still 27%, because wide intervals hide the bias.
 - **Limits:** cells share truths and priors, so they are not independent and the shares carry no standard error. Same catalog as Step 4 (7 of 12 truths right-skewed).
+- **Added 2026-12-23 (Step 4d task, from the committed tables; n = 100):** the per-tail class applied further out (R₀₅ class to q₀.₀₁, R₉₅ class to q₀.₉₉): 3 of 78 central 50% cells under-cover, worst 0.82 (t3 × R-wide-S, q₀.₉₉).

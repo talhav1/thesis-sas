@@ -58,13 +58,14 @@ def lattice_cdf(F, x1, d, kmax=200):
 # ---------------------------------------------------------------- prior
 def prior_moments(shape):
     """Means and sds of z = (a, u, m, l). Shape None = P0 (sd 0 on a and u).
-    Optional keys (Step 4c only): m0 = prior mean of the median, sl = sd of log IQR (0 = IQR fixed at 1)."""
+    Optional keys (Steps 4c-4d only): m0 = prior mean of the median, l0 = prior mean of log IQR,
+    sl = sd of log IQR (0 = IQR fixed at exp(l0), by default 1)."""
     if shape is None:
         ma, sa, mu_, su = np.log(core.T0 - 2), 0.0, 0.0, 0.0
     else:
         ma, sa, mu_, su = shape["mT"], shape["sT"], shape["mS"], shape["sS"]
     ls = shape or {}
-    mean = np.array([ma, mu_, ls.get("m0", config.LS_M0), config.LS_LOGIQR0])
+    mean = np.array([ma, mu_, ls.get("m0", config.LS_M0), ls.get("l0", config.LS_LOGIQR0)])
     sd = np.array([sa, su, config.LS_SD, ls.get("sl", config.LS_SD)])
     return mean, sd
 
