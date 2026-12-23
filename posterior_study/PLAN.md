@@ -93,7 +93,7 @@ Per cell (truth × prior × n × p), over the 1,000 datasets. Units: the truth's
 | 4b | Same results, each tail judged by its own position in the prior | Done |
 | 4c | Open tests: right skew, Step 2 bias, resampling rounds 2–3 | Done |
 | 4d | First guess of the median or IQR is wrong | Done |
-| — | Probit vs. flexible model, side by side (no new simulation) | Next |
+| 4e | Probit vs. flexible model, side by side (no new simulation) | Approved, not run yet |
 | 5 | Truths fitted to real data | Outline only |
 | 6 | Real-data case study | Outline only |
 
@@ -237,7 +237,7 @@ All checks must pass before results are read. They confirm the approximations; t
   - *Median (q₀.₅):* hurt by a wrong median guess. 1 sd: worst 0.750, 15 of 64 cells under-cover; 2 sd: typically 0.75, worst 0.511, 57 of 64. A wrong IQR guess matters less (worst 0.849)
 - **Limits:** one guess wrong at a time; prior and design move together, so their effects are not separated. The central 50% tail cells come only from probit, logistic and the upper tail of Beta(2,5), so the rule is not tested here for strongly skewed truths
 
-**Probit vs. flexible model, side by side — to do next (added by Tal 2026-12-23; details to confirm before running)**
+**Step 4e — probit vs. flexible model, side by side — approved by Tal 2026-12-23, not run yet (full spec: `NEXT.md`)**
 - **Question:** when the truth is not probit, how much more reliable are the tail intervals under the flexible model than under the probit assumption, and at what width?
 - **Compare:** P0 vs. R and R-wide-S, on the 12 Step 4 truths, per tail (q₀.₀₅, q₀.₉₅), all 4 n. Right-skewed truths (InvGauss, SAS-heavy-skew) first: there q₀.₉₅ is too low under every prior, so check whether the flexible model still does better than probit
 - **Metrics:** coverage, width, bias
@@ -265,4 +265,4 @@ All checks must pass before results are read. They confirm the approximations; t
 
 ## Next action
 See `NEXT.md` in the repo root: it holds the one approved task, if there is one.
-Open items: probit vs. flexible model side by side (details to confirm with Tal); Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
+Open items: Step 4e, probit vs. flexible model side by side (approved); Step 5 needs detailing in the master plan, and the Dror and AWE data in the repo. Earlier review items: `notes/handoff_2026-12-22.md`.
