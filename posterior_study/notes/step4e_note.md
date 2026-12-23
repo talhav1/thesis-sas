@@ -1,4 +1,4 @@
-# Step 4e — probit vs. flexible model, side by side (2026-12-23, waiting for review)
+# Step 4e — probit vs. flexible model, side by side (2026-12-23, approved)
 
 - **Question:** when the truth is not probit, how much more reliable are the tail intervals (q₀.₀₅, q₀.₉₅) under the flexible model (priors R, R-wide-S) than under the probit assumption (P0), and at what width? Nothing simulated; `step4e_probit_vs_flex.py`; `tables/step4e_{table,full}.csv`, `figs/step4e_coverage.png`. Checks (`tables/step4e_checks.csv`) 6/6 pass (E1–E3). Gain = coverage minus P0's; price = width / P0's width. SEs of both treat the priors as independent (the shared-dataset runs are not committed, so no paired SE): gain SE ≤ 0.022, price SE ≤ 0.022.
 - **Right-skewed truths, n = 100: better than probit, but not good enough at q₀.₉₅.** Coverage P0 / R / R-wide-S: InvGauss 0.01 / 0.21 / 0.67, SAS-heavy-skew 0.05 / 0.49 / 0.81 (SE ≤ 0.016), all under-covering, at price 1.7 (R) and 2.3–2.5 (R-wide-S). At q₀.₀₅ R still under-covers (0.55, 0.80); R-wide-S does not (1.00, 0.92), at price 1.0 and 1.4.

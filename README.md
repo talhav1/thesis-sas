@@ -6,7 +6,7 @@ using the sinh-arcsinh (SAS) family with priors on quantile ratios.
 | Folder | What | Status |
 |---|---|---|
 | `prior_study/` | What each prior in the prior set says about the curve's shape, before data | Done, approved by the supervisor |
-| `posterior_study/` | What happens to each prior once data comes in | Steps 0–4d done (verification, baseline, full prior set × 13 truths, open tests closed, wrong first guess); next: probit vs. flexible model side by side; Step 5 not planned in detail yet |
+| `posterior_study/` | What happens to each prior once data comes in | Steps 0–4e done (verification, baseline, full prior set × 13 truths, open tests closed, wrong first guess, probit vs. flexible model); next: Step 5, not planned in detail yet |
 
 The plans live in the claude.ai Project "thesis" (`Prior_Study_Plan.md` v6,
 `Posterior_Study_Plan.md` v2, copy in `posterior_study/PLAN.md`). Working rules: [`CLAUDE.md`](CLAUDE.md).
