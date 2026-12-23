@@ -1,0 +1,10 @@
+truths,prior,n,cells,median_coverage,median_coverage_se,share_not_under,cells_not_under,cells_near_cutoff,mean_width,mean_width_se,mean_abs_bias,mean_abs_bias_se,commit
+"right-skewed (InvGauss(1), SAS-heavy-skew)",P0,100,4,0.045,0.00652686,0,0,0,0.724219,0.00283453,0.728078,0.00617718,beaba1f code:a26fd722fff3
+"right-skewed (InvGauss(1), SAS-heavy-skew)",R,100,4,0.5205,0.0157666,0,0,0,1.09493,0.00767442,0.613597,0.00678089,beaba1f code:a26fd722fff3
+"right-skewed (InvGauss(1), SAS-heavy-skew)",R-wide-S,100,4,0.867,0.0103928,0.5,2,0,1.29092,0.00949921,0.421404,0.00755595,beaba1f code:a26fd722fff3
+other non-probit,P0,100,20,0.77,0.0133074,0.35,7,1,0.727234,0.00248941,0.240636,0.00566925,beaba1f code:a26fd722fff3
+other non-probit,R,100,20,0.946,0.00714182,0.65,13,2,1.10812,0.00648225,0.201657,0.00661899,beaba1f code:a26fd722fff3
+other non-probit,R-wide-S,100,20,0.957,0.00641443,0.9,18,3,1.3171,0.00936472,0.153425,0.00813668,beaba1f code:a26fd722fff3
+probit (cost),P0,100,2,0.959,0.00627049,1,2,0,0.728023,0.00230684,0.00528215,0.00536405,beaba1f code:a26fd722fff3
+probit (cost),R,100,2,0.977,0.00473918,1,2,0,1.10133,0.00567318,0.0231244,0.00613957,beaba1f code:a26fd722fff3
+probit (cost),R-wide-S,100,2,0.9665,0.0056859,1,2,0,1.31429,0.00850153,0.0146033,0.00745858,beaba1f code:a26fd722fff3

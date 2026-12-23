@@ -1,0 +1,7 @@
+step,check,metric,value,threshold,passed,note,commit
+4e,"E1 Step 4 note, P0","median coverage / not under-covering / mean width (IQR), n = 100",0.67 / 29% / 0.73,= 0.67 / 29% / 0.73,PASS,24 cells,beaba1f code:a26fd722fff3
+4e,"E1 Step 4 note, R","median coverage / not under-covering / mean width (IQR), n = 100",0.90 / 54% / 1.11,= 0.90 / 54% / 1.11,PASS,24 cells,beaba1f code:a26fd722fff3
+4e,"E1 Step 4 note, R-wide-S","median coverage / not under-covering / mean width (IQR), n = 100",0.95 / 83% / 1.31,= 0.95 / 83% / 1.31,PASS,24 cells,beaba1f code:a26fd722fff3
+4e,E2 complete,"cells (missing, double or empty: see note)",288,"= 288, none missing or double",PASS,"0 missing, double or empty",beaba1f code:a26fd722fff3
+4e,"E3 cost reference, p = 0.05","width R / width P0, probit truth, n = 100",1.51,= 1.51,PASS,,beaba1f code:a26fd722fff3
+4e,"E3 cost reference, p = 0.95","width R / width P0, probit truth, n = 100",1.51,= 1.51,PASS,,beaba1f code:a26fd722fff3
