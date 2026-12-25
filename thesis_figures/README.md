@@ -15,7 +15,15 @@ Illustrations drawn for the thesis chapters. They are not study results and chan
 | `fig4_5_prior_set.py` | 4.5: the 11 priors |
 | `fig4_6_known_curves.py` | 4.6: which curves each prior holds |
 | `fig4_7_scale.py` | 4.7: prior on σ or on the IQR |
+| `fig5_1_setup.py` | 5.1: where the trials of an up-down test land |
+| `fig5_2_cost.py` | 5.2: cost of flexibility, probit true curve |
+| `fig5_3_gain.py` | 5.3: coverage on the 12 non-probit curves |
+| `fig5_4_limit.py` | 5.4: q₀.₉₅ of the two strongly right-skewed curves |
+| `fig5_5_more_data.py` | 5.5: a wrong shape prior and more trials |
+| `fig5_6_trust.py` | 5.6: coverage against the position of the true tail in the prior |
+| `fig5_7_guess.py` | 5.7: a wrong first guess |
 
-The Chapter 4 scripts also print the numbers in the tables of their section.
+The Chapter 4 and 5 scripts also print the numbers in the tables of their section. The Chapter 5 scripts read the
+committed results in `posterior_study/`. `fig5_6_trust.py` corrects two borderline classes of Step 4b (see its docstring).
 
 Run: `python thesis_figures/fig3_1_shapes.py`, and so on. Output goes to `thesis_figures/figs/`.
